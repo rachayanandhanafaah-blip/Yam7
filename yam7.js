@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r4";
+const RUN_ID = "r6";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T11:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T12:45:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -2850,13 +2850,13 @@ function dashboardHTML(snap, forceMode) {
     <div class="sub9g">${SUB9.slots.map(s => `<button type="button" class="s9b${s.now ? " now sel" : ""}" data-si="${s.idx}"><b>${TH(s.no)}</b><small>${esc(s.name.slice(0, 4))}</small></button>`).join("")}</div>
     <div class="s9d"><div class="s9dh"><span>ช่วงที่ ${TH(SUB9.cur.no)} · ${esc(SUB9.cur.name)} (ตอนนี้)</span><span>${esc(SUB9.cur.time)} น.</span></div><div class="s9dt">${esc(SUB9.cur.desc)} ${refTag(SUB9.cur.id)}</div></div>
   </div>`;
-  const ovSecItems = [
-    `<div class="kitem"><span class="kcoord">ฤกษ์ย่อยช่วงที่ ${TH(SUB9.cur.no)} · ${esc(SUB9.cur.name)} (${esc(SUB9.cur.time)} น.)</span> ${lvlTag(SUB9.cur.l)}<div class="ktxt">${esc(SUB9.cur.desc)} ${refTag(SUB9.cur.id)}</div></div>`,
-    ...S9_TR.map(x => `<div class="kitem"><span class="kcoord">${esc(x.coord)}</span> ${lvlTag(x.l)}<div class="ktxt">${esc(x.t)} ${refTag(x.id)}</div></div>`),
-    ...S9_T2.hits.slice(0, 3).map(h => `<div class="kitem"><span class="kcoord">${esc(h.coords[0])}</span> ${lvlTag(h.l)}<div class="ktxt">${esc(h.text)} ${refTag(h.id)}</div></div>`),
-    ...(S6O.line ? [`<div class="kitem"><span class="kcoord">สัตตาภิธรรม (วัน/ยามใหญ่)</span><div class="ktxt">${esc(S6O.line)} ${refTag("S6-YX-002")}</div></div>`] : [])
-  ].join("");
-  const ovSecBox = `<div class="kbox"><div class="nxh">📗 มุมมองตำรารอง <span class="nb">ไม่คิดคะแนน</span></div>${ovSecItems}${refCatalogBox()}</div>`;
+  const ovSecArr = [
+    `<div class="kitem"><div class="kch"><span class="ktitle">ฤกษ์ย่อยช่วงที่ ${TH(SUB9.cur.no)} · ${esc(SUB9.cur.name)}</span>${lvlTag(SUB9.cur.l)}</div><div class="ksub">${esc(SUB9.cur.time)} น.</div><div class="ktxt">${esc(SUB9.cur.desc)} ${refTag(SUB9.cur.id)}</div></div>`,
+    ...S9_TR.map(x => `<div class="kitem"><div class="kch"><span class="ktitle">${esc(x.coord)}</span>${lvlTag(x.l)}</div><div class="ktxt">${esc(x.t)} ${refTag(x.id)}</div></div>`),
+    ...S9_T2.hits.slice(0, 3).map(h => `<div class="kitem"><div class="kch"><span class="ktitle">${esc(h.n)}</span>${lvlTag(h.l)}</div><div class="ksub">${esc(h.coords[0])}</div><div class="ktxt">${esc(h.text)} ${refTag(h.id)}</div></div>`),
+    ...(S6O.line ? [`<div class="kitem"><div class="kch"><span class="ktitle">สัตตาภิธรรม (วัน/ยามใหญ่)</span></div><div class="ktxt">${esc(S6O.line)} ${refTag("S6-YX-002")}</div></div>`] : [])
+  ];
+  const ovSecBox = `<details class="clean-acc"><summary><span>📗 มุมมองตำรารอง · สรุปเสริม (${TH(ovSecArr.length)} รายการ)</span></summary><div class="klist">${ovSecArr.join("")}</div>${refCatalogBox()}</details>`;
   const s7Groups = {};
   for (const [sid, v] of Object.entries(KB_V310.s7)) {
     const gk = sid.split("-")[1] || "KR";
@@ -2865,12 +2865,13 @@ function dashboardHTML(snap, forceMode) {
   const s7HTML = Object.entries(s7Groups).map(([gk, arr]) =>
     `<div class="ks7g"><div class="ks7h">${esc(KB_S7_GRP[gk] || gk)} (${TH(arr.length)})</div>${arr.map(x => `<div class="ks7i"><b>${esc(x.n)}:</b> ${esc(x.t)} ${refTag(x.id)}</div>`).join("")}</div>`
   ).join("");
-  const s9ChartCard = `<div class="card mn"><div class="h">📗 มุมมองตำรารอง · ตรวจผัง ๙ ฐานอัตโนมัติ <span class="nb">ไม่คิดคะแนน</span></div>
-    <div class="sub" style="margin-bottom:6px">ตรวจจากผังตารางสัตตเลขปริเฉทปัจจุบัน พบ <b>${TH(S9_T2.hits.length)}</b> จุดที่ตรงเงื่อนไข (กรองข้อความเฉพาะจุดที่เกิดจริง)</div>
-    ${S9_T2.hits.length ? S9_T2.hits.slice(0, 12).map(h => `<div class="kitem"><div class="kch">${h.coords.map(c => `<span class="kcoord">${esc(c)}</span>`).join(" ")} ${lvlTag(h.l)} <span class="ktgp">${esc(KB_TG_TH[h.tg] || h.tg)}</span></div><div class="ktxt"><b>${esc(h.n)}:</b> ${esc(h.text)} ${refTag(h.id)}</div></div>`).join("") : `<div class="sub">ไม่พบจุดเงื่อนไขพิเศษเพิ่มเติมในผังนี้</div>`}
-    ${S9_T2.hits.length > 12 ? `<details class="akd"><summary>ดูจุดที่ตรวจพบเพิ่มเติมอีก ${TH(S9_T2.hits.length - 12)} ข้อ</summary>${S9_T2.hits.slice(12).map(h => `<div class="kitem"><div class="kch">${h.coords.map(c => `<span class="kcoord">${esc(c)}</span>`).join(" ")} ${lvlTag(h.l)}</div><div class="ktxt"><b>${esc(h.n)}:</b> ${esc(h.text)} ${refTag(h.id)}</div></div>`).join("")}</details>` : ""}
-    <details class="akd"><summary>หลักการอ่านทั่วไป (${TH(S9_T2.general.length)} ข้อ · พับแยกไม่ปนผลตรวจผัง)</summary>${S9_T2.general.map(g => `<div class="ks7i"><b>${esc(g.n)}:</b> ${esc(g.text)} ${refTag(g.id)}</div>`).join("")}</details>
-    <details class="akd"><summary>เกร็ดเฉพาะเรื่องคัดบริบทจับยาม (${TH(Object.keys(KB_V310.s7).length)} ข้อ)</summary>${s7HTML}</details>
+  const fmtHitCard = (h) => `<div class="kitem"><div class="kch"><span class="ktitle">${esc(h.n)}</span><span style="display:flex;gap:4px;align-items:center">${lvlTag(h.l)}<span class="ktgp">${esc(KB_TG_TH[h.tg] || h.tg)}</span></span></div><div class="ksub">${esc(h.coords.slice(0, 3).join(" · "))}${h.coords.length > 3 ? ` (+${TH(h.coords.length - 3)} จุด)` : ""}</div><div class="ktxt">${esc(h.text)} ${refTag(h.id)}</div></div>`;
+  const s9ChartCard = `<div class="card mn"><div class="bw-hd"><div class="h" style="margin:0">📗 ตรวจผัง ๙ ฐานอัตโนมัติ (ตำรารอง)</div><span class="kb-pill">พบ ${TH(S9_T2.hits.length)} จุด</span></div>
+    <div class="sub" style="margin-bottom:8px;font-size:calc(12px*var(--fs))">แสดงจุดเด่น ๔ ข้อแรกและพับส่วนที่เหลือไว้เพื่อให้หน้าจอดูสบายตา</div>
+    ${S9_T2.hits.length ? `<div class="klist">${S9_T2.hits.slice(0, 4).map(fmtHitCard).join("")}</div>` : `<div class="sub">ไม่พบจุดเงื่อนไขพิเศษเพิ่มเติมในผังนี้</div>`}
+    ${S9_T2.hits.length > 4 ? `<details class="clean-acc"><summary><span>ดูจุดที่ตรวจพบเพิ่มเติมอีก ${TH(S9_T2.hits.length - 4)} ข้อ</span></summary><div class="klist">${S9_T2.hits.slice(4).map(fmtHitCard).join("")}</div></details>` : ""}
+    <details class="clean-acc"><summary><span>หลักการอ่านทั่วไป (${TH(S9_T2.general.length)} ข้อ)</span></summary><div class="klist">${S9_T2.general.map(g => `<div class="kitem"><div class="ktitle">${esc(g.n)}</div><div class="ktxt" style="margin-top:3px">${esc(g.text)} ${refTag(g.id)}</div></div>`).join("")}</div></details>
+    <details class="clean-acc"><summary><span>เกร็ดเฉพาะเรื่องคัดบริบทจับยาม (${TH(Object.keys(KB_V310.s7).length)} ข้อ)</span></summary>${s7HTML}</details>
     ${refCatalogBox()}
   </div>`;
   const daySeqRule = KB_V310.e["S9-P5-0" + (10 + ch.dayIdx)];
@@ -3091,10 +3092,21 @@ li:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;b
 .v6-pt-b{font-size:calc(12.8px*var(--fs));color:var(--tx);opacity:.94}
 .v6-rule{padding:10px 12px;border-radius:11px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.32);line-height:1.6}
 .v6-ev{display:inline;padding:1px 6px;border-radius:6px;font-size:calc(11.5px*var(--fs));font-weight:700;margin:0 2px}
-.v6-ev.pos{background:rgba(74,222,128,.16);color:#4ade80}
-.v6-ev.neg{background:rgba(248,113,113,.16);color:#f87171}
+.v6-ev.pos{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.v6-ev.neg{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .v6-ev.neu{background:rgba(236,218,174,.14);color:var(--gold)}
 .foot{font-size:calc(11px*var(--fs));color:var(--sub);text-align:center;line-height:1.6;margin-top:4px}
+@media (max-width:380px){
+  .kb-grid,.d4grid{grid-template-columns:1fr}
+  .f-dock a{font-size:calc(11px*var(--fs));padding:9px 4px}
+}
+@media (min-width:768px){
+  .wrap{max-width:740px;padding-left:22px;padding-right:22px}
+  .card,.hero{padding:18px 20px}
+  .kb-grid{gap:10px}
+  .v6-wrap{gap:10px}
+}
+
 .brand svg{width:30px;height:30px}
 .m3{font-size:calc(12.5px*var(--fs));color:var(--sub);margin-top:5px;line-height:1.45}
 .m2 .tag.g{background:rgba(124,202,163,.18);color:var(--good)}
@@ -3333,8 +3345,9 @@ body.fs1{--fs:1.1;--num:21px;--circ:30px;--nm:9.5px}
 body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 /* ===== v7.7.0 การ์ดแบนทั้งแอป (แบบ ข ตาม satta7): เส้นบางด้านบนเส้นเดียว ไม่มีกรอบ เงา มุมโค้ง · ขอบหน้า ๑๒ ===== */
 .wrap{padding-left:12px;padding-right:12px}
-.card,.hero{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:15px 2px 16px;margin:0}
-.meta+.card{border-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.16);padding:15px 16px;margin:0 0 12px}
+.hero{background:linear-gradient(160deg,rgba(var(--yr),.14),rgba(var(--yr),0) 58%),var(--card);border:1px solid rgba(var(--yr),.3);border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:16px;margin:0 0 12px}
+.meta+.card{margin-top:4px}
 #sumc{padding:13px 2px 14px}
 /* ตารางล้นออกข้างการ์ด ๘px ทั้งสองข้าง · หัวแถว ๑๖px ช่องไฟ ๒px (ช่องกว้าง ≈ ๔๖px บนจอ ๓๙๐) */
 .t2w{margin:2px -8px 0;gap:2px}
@@ -3441,14 +3454,37 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .s9d{background:var(--tile);border-radius:9px;padding:8px 10px;font-size:calc(12.5px*var(--fs));line-height:1.5}
 .s9dh{display:flex;justify-content:space-between;gap:6px;font-weight:700;margin-bottom:3px;flex-wrap:wrap}
 .s9dt{color:var(--tx)}
-.kbox{margin-top:4px}
-.kitem{padding:7px 0;border-top:1px dashed var(--line);font-size:calc(12.5px*var(--fs));line-height:1.5}
-.kitem:first-of-type{border-top:0;padding-top:3px}
-.kch{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:3px}
-.kcoord{display:inline-block;font-size:calc(11px*var(--fs));font-weight:600;padding:1px 6px;border-radius:5px;background:var(--goldbg);color:var(--tx)}
-.ktg{display:inline-block;font-style:normal;font-size:calc(10px*var(--fs));font-weight:700;padding:1px 6px;border-radius:5px}
+.kbox{margin-top:10px}
+.akd,.clean-acc{margin-top:8px;background:var(--tile);border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-size:calc(12.8px*var(--fs))}
+.akd>summary,.clean-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:700;color:var(--gold);line-height:1.4}
+.akd>summary::-webkit-details-marker,.clean-acc>summary::-webkit-details-marker{display:none}
+.akd>summary::after,.clean-acc>summary::after{content:"▾";font-size:12px;color:var(--sub);transition:transform .2s;flex:none}
+.akd[open]>summary::after,.clean-acc[open]>summary::after{transform:rotate(180deg)}
+.akd[open]>summary,.clean-acc[open]>summary{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.klist{display:grid;gap:8px}
+.kitem{padding:10px 11px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:calc(12.5px*var(--fs));line-height:1.55}
+.kch{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.ktitle{font-weight:800;font-size:calc(12.8px*var(--fs));color:var(--tx)}
+.ksub{font-size:calc(11px*var(--fs));color:var(--sub);margin-bottom:5px;line-height:1.4}
+.kcoord{display:inline-block;font-size:calc(10.8px*var(--fs));font-weight:600;padding:2px 7px;border-radius:6px;background:var(--tile);color:var(--sub)}
+.ktg{display:inline-block;font-style:normal;font-size:calc(10.5px*var(--fs));font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .ktg.ka{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
-.ktg.kb{background:var(--tile);color:var(--sub)}
+.ktg.kb{background:var(--tile2);color:var(--sub)}
+.kb-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.kb-pill{font-size:calc(11px*var(--fs));font-weight:700;padding:3px 9px;border-radius:99px;background:var(--goldbg);color:var(--gold)}
+.kb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kb-tile{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.kb-tile.full{grid-column:1/-1}
+.kb-tile small{display:block;font-size:calc(10.8px*var(--fs));font-weight:700;color:var(--sub);margin-bottom:3px}
+.kb-tile div{font-size:calc(12.5px*var(--fs));line-height:1.5;color:var(--tx)}
+.bw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bw-row{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:var(--tile);border:1px solid var(--line);margin-bottom:7px}
+.bw-row:last-child{margin-bottom:0}
+.bw-rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141a2b;font-weight:800;font-size:12px;flex:none;margin-top:1px}
+.f-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.f-dock a{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(12px*var(--fs));font-weight:700;text-align:center}
+.f-dock a:active{transform:scale(.98)}
+.f-lock{display:block;text-align:center;font-size:calc(11.5px*var(--fs));color:var(--sub);text-decoration:none;padding:6px 0 2px}
 .ktg.kc{background:color-mix(in srgb,var(--mid) 18%,transparent);color:var(--mid)}
 .ktgp{font-size:calc(10px*var(--fs));color:var(--sub)}
 .ktxt{margin-top:2px}
@@ -3547,26 +3583,24 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 </div>
 
 <div class="card mn" id="proHoraryKbCard">
-  <div class="h">📚 คลังเกร็ดจับยามเฉพาะหน้า (สอบยันเสริม · KB_01 &amp; KB_02)</div>
   ${(() => {
     const kb = horaryKbLookup(snap);
-    return `<div style="display:grid;gap:6px;font-size:calc(12.5px*var(--fs));line-height:1.55">
-      <div><b>กลุ่มยาม ${esc(kb.group)}</b> (${esc(P[kb.lord].n)} ${TH(kb.lord)} · เวลาเด่น: ${esc(kb.bestSub)}) <span class="sub">[ตำราหลัก M4-YM-001 · บรมครู 72]</span></div>
-      <div>• <b>ข่าวที่ได้ยิน:</b> ${esc(kb.news)}</div>
-      <div>• <b>ของหาย/เบาะแส:</b> ${esc(kb.lost)}</div>
-      <div>• <b>คนป่วย/สุขภาพ:</b> ${esc(kb.sick)}</div>
-      <div>• <b>ทิศยามหาลาภ:</b> ${esc(kb.luckyDir)} · <b>สูตรยามถาม (×2÷3):</b> เศษ ${TH(kb.yamAsk.rem || 3)} (${esc(kb.yamAsk.label)}) <span class="sub">[บรมครู 56]</span></div>
-      <div>• <b>ทักษา 2 ทาง (ภูมิวัน ↔ ภูมิยาม):</b> ${esc(kb.twoWayTaksa.proLine)} <span class="sub">[B13]</span></div>
+    return `<div class="kb-hd"><div class="h" style="margin:0">📚 เกร็ดจับยามเฉพาะหน้า</div><span class="kb-pill">กลุ่มยาม ${esc(kb.group)} · เด่น${esc(kb.bestSub)}</span></div>
+    <div class="kb-grid">
+      <div class="kb-tile"><small>📰 ข่าวที่ได้ยิน</small><div>${esc(kb.news)}</div></div>
+      <div class="kb-tile"><small>🔎 ของหาย / เบาะแส</small><div>${esc(kb.lost)}</div></div>
+      <div class="kb-tile"><small>🩺 สุขภาพ / คนป่วย</small><div>${esc(kb.sick)}</div></div>
+      <div class="kb-tile"><small>🧭 ทิศหาลาภ · ยามถาม</small><div>${esc(kb.luckyDir)} · เศษ ${TH(kb.yamAsk.rem || 3)} (${esc(kb.yamAsk.label)})</div></div>
+      <div class="kb-tile full"><small>⚖️ ทักษา ๒ ทาง (ภูมิวัน ↔ ภูมิยาม)</small><div>${esc(kb.twoWayTaksa.proLine)}</div></div>
     </div>`;
   })()}
 </div>
 <div class="card mn" id="proBestWinCard">
-  <div class="h">🏆 ตัวคัดชั่วโมงทองวันนี้ (Best Window Finder · Top ๓)</div>
   ${(() => {
     const BW = bestWindowsToday(snap, 3);
-    if (!BW.top3.length) return `<div class="sub">ไม่พบช่วงเวลาที่เหลือ</div>`;
-    return `<div class="sub" style="margin-bottom:8px">สแกนช่วงย่อย ๓๐ นาทีที่เหลือ ${TH(BW.scannedCount)} ช่วง · พบช่วงสีเขียว ${TH(BW.greenCount)} ช่วง</div>` +
-      BW.top3.map(w => `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:6px"><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141a2b;font-weight:800;font-size:12px;flex:none">${TH(w.rank)}</span><div style="min-width:0"><div style="font-weight:700;font-size:calc(13.5px*var(--fs))">${esc(w.range)} · ${esc(w.badge)}</div><div style="font-size:calc(12px*var(--fs));color:var(--sub);margin-top:2px">ยาม ${TH(w.yamNo)} ${esc(w.yamName)} (${esc(w.lordName)} · ${esc(w.subName)}) · ลัคนาจร${esc(w.lagnaHouse)} · ฐาน ${TH(w.sum)} · อัฐกาล${esc(w.baseTone)}/ปริเฉท${esc(w.t2Tone)} · ${esc(w.waitTxt)}</div></div></div>`).join("");
+    if (!BW.top3.length) return `<div class="h">🏆 ชั่วโมงทองวันนี้ (Top ๓)</div><div class="sub">ไม่พบช่วงเวลาที่เหลือ</div>`;
+    return `<div class="bw-hd"><div class="h" style="margin:0">🏆 ชั่วโมงทองวันนี้ (Top ๓)</div><span class="kb-pill">เปิดเด่น ${TH(BW.greenCount)} / ${TH(BW.scannedCount)} ช่วง</span></div>` +
+      BW.top3.map(w => `<div class="bw-row"><span class="bw-rk">${TH(w.rank)}</span><div style="min-width:0;flex:1"><div style="font-weight:800;font-size:calc(13.2px*var(--fs))">${esc(w.range)} · ${esc(w.badge)}</div><div style="font-size:calc(11.8px*var(--fs));color:var(--sub);margin-top:2px;line-height:1.45">ยาม ${TH(w.yamNo)} ${esc(w.yamName)} (${esc(w.lordName)} · ${esc(w.subName)}) · ลัคนา${esc(w.lagnaHouse)} · ฐาน ${TH(w.sum)} · ${esc(w.waitTxt)}</div></div></div>`).join("");
   })()}
 </div>
 
@@ -3602,13 +3636,13 @@ ${S6O.yu || ""}
 </section>
 
 <a class="btn" href="yam://refresh">↻ จับยามใหม่ตอนนี้</a>
-<a class="lnk" href="yam://menu">⚙️ เมนู / ตั้งค่า</a>
-<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0">
-  <a class="cpbtn" href="yam://aisettings" style="text-decoration:none">🤖 ตั้งค่า API</a>
-  <a class="cpbtn" href="yam://hardrefresh" style="text-decoration:none">🚀 อัปเดตแอป / เคลียร์แคช</a>
-  <a class="cpbtn" href="yam://prolock" style="text-decoration:none">🔒 ล็อกโหมดนักทำนาย</a>
+<div class="f-dock">
+  <a href="yam://menu">⚙️ เมนู</a>
+  <a href="yam://aisettings">🤖 ตั้งค่า AI</a>
+  <a href="yam://hardrefresh">🚀 อัปเดตแอป</a>
 </div>
-<div class="foot">${srcFoot}<br>คำนวณ ${esc(hm(new Date(snap.computedAt)))} น. · ${esc(verLine())}<br>กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล ไม่ใช่ตำราโดยตรง ใช้เพื่อความบันเทิง</div>
+<a class="f-lock" href="yam://prolock">🔒 ล็อกกลับเป็นโหมดผู้ใช้ทั่วไป</a>
+<div class="foot">${srcFoot} · คำนวณ ${esc(hm(new Date(snap.computedAt)))} น.<br>${esc(verLine())}</div>
 </div>
 <script>
 window.YTAB=0;
@@ -4503,10 +4537,23 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .v6-pt-b{font-size:calc(12.8px*var(--fs));color:var(--tx);opacity:.94}
 .v6-rule{padding:10px 12px;border-radius:11px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.32);line-height:1.6}
 .v6-ev{display:inline;padding:1px 6px;border-radius:6px;font-size:calc(11.5px*var(--fs));font-weight:700;margin:0 2px}
-.v6-ev.pos{background:rgba(74,222,128,.16);color:#4ade80}
-.v6-ev.neg{background:rgba(248,113,113,.16);color:#f87171}
+.v6-ev.pos{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.v6-ev.neg{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .v6-ev.neu{background:rgba(236,218,174,.14);color:var(--gold)}
+.f-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.f-dock a{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(12px*var(--fs));font-weight:700;text-align:center}
+.f-dock a:active{transform:scale(.98)}
 .foot{text-align:center;font-size:calc(11.5px*var(--fs));color:var(--sub);margin-top:14px;line-height:1.55}
+@media (max-width:380px){
+  .u2col{grid-template-columns:1fr}
+  .f-dock a{font-size:calc(11px*var(--fs));padding:9px 4px}
+}
+@media (min-width:768px){
+  .wrap{max-width:740px;padding-left:22px;padding-right:22px}
+  .ucard,.uhero{padding:18px 20px}
+  .v6-wrap{gap:10px}
+}
+
 </style></head><body class="fs${FS}"><div class="wrap">
 
 <div class="top">
@@ -4625,15 +4672,13 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
   </div>
 </section>
 
-<div class="acts">
-  <a class="btn" href="yam://refresh">↻ เช็กจังหวะตอนนี้ใหม่</a>
-  <a class="lnk" href="yam://menu">⚙️ เมนู</a>
+<a class="btn" href="yam://refresh" style="display:block;width:100%;text-align:center;margin-top:12px">↻ เช็กจังหวะตอนนี้ใหม่</a>
+<div class="f-dock">
+  <a href="yam://menu">⚙️ เมนู</a>
+  <a href="yam://aisettings">🤖 ตั้งค่า AI</a>
+  <a href="yam://hardrefresh">🚀 อัปเดตแอป</a>
 </div>
-<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px">
-  <a class="cpbtn" href="yam://aisettings" style="text-decoration:none">🤖 ตั้งค่า API</a>
-  <a class="cpbtn" href="yam://hardrefresh" style="text-decoration:none">🚀 อัปเดตแอป / เคลียร์แคช</a>
-</div>
-<div class="foot">Yam7 ${esc(verLine())}<br>ใช้ประกอบการตัดสินใจและวางแผนเวลาในชีวิตประจำวัน</div>
+<div class="foot">Yam7 ${esc(verLine())} · ใช้ประกอบการวางแผนเวลาในชีวิตประจำวัน</div>
 </div>
 <script>
 (function(){

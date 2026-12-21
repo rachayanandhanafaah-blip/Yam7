@@ -1,4 +1,4 @@
-// Yam7 Pure PWA host (V5.6.2-r4) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
+// Yam7 Pure PWA host (V5.6.2-r6) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
 // รอบ 3: ยกระบบ AI Auto-Fallback 5 ค่าย (Groq/OpenAI/Gemini/Claude/Custom) + ตั้งค่า API Key + copySafe + Guardrails จาก Satta7
 // แยกพื้นที่เก็บข้อมูลขาดจาก Satta7 100%: localStorage prefix y7fs:/y7dir: · IndexedDB Vault ชื่อ yam7_vault_v1 · Cache prefix yam7-
 (function (G) {
