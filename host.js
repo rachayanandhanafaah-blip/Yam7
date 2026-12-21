@@ -1,4 +1,4 @@
-// Yam7 Pure PWA host (V5.6.2-r6) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
+// Yam7 Pure PWA host (V5.6.2-r9) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
 // รอบ 3: ยกระบบ AI Auto-Fallback 5 ค่าย (Groq/OpenAI/Gemini/Claude/Custom) + ตั้งค่า API Key + copySafe + Guardrails จาก Satta7
 // แยกพื้นที่เก็บข้อมูลขาดจาก Satta7 100%: localStorage prefix y7fs:/y7dir: · IndexedDB Vault ชื่อ yam7_vault_v1 · Cache prefix yam7-
 (function (G) {
@@ -355,6 +355,10 @@
         A.openJournal();
         return false;
       }
+      if (url === "yam://reflib" && A.openRefLibrary) {
+        A.openRefLibrary();
+        return false;
+      }
       if (CUR && typeof CUR.shouldAllowRequest === "function") {
         return CUR.shouldAllowRequest({ url });
       }
@@ -369,6 +373,7 @@
       promptProPin: verifyFn => (A.promptProPin ? A.promptProPin(verifyFn) : Promise.resolve(false)),
       refreshApp: () => (A.refresh ? A.refresh() : Promise.resolve()),
       openJournal: () => (A.openJournal ? A.openJournal() : Promise.resolve()),
+      openRefLibrary: () => (A.openRefLibrary ? A.openRefLibrary() : Promise.resolve()),
       globals: { FileManager, WebView, Alert, Script, Timer, ShareSheet, Calendar, CalendarEvent, config, args, Pasteboard }
     };
   }
@@ -540,10 +545,27 @@
             ? `ทั้งหมด ${st.total} เรื่อง · เฉลยแล้ว ${st.resolved} (ตรง ${st.hit} · ใกล้เคียง ${st.partial} · ไม่ตรง ${st.miss}${st.resolved ? ` · แม่นยำ ${st.hitRatePct}%` : ""})`
             : "ยังไม่มีรายการบันทึก กดปุ่มด้านล่างเพื่อบันทึกผังจับยามตอนนี้ลง yam7_vault_v1"
         ]));
+        const qIn = el("input", {
+          type: "text",
+          placeholder: "พิมพ์เรื่องที่ถาม (เว้นว่างได้)",
+          style: "width:100%;padding:10px 11px;border-radius:11px;border:1px solid rgba(165,190,235,.22);background:#0f172a;color:#edf1fa;font-size:14px;font-family:inherit;margin-bottom:8px;box-sizing:border-box;"
+        });
+        box.appendChild(qIn);
         box.appendChild(el("button", {
           className: "db",
           style: "background:#ecdaae;color:#141a2b;text-align:center;margin-bottom:10px;",
-          onclick: () => { H.nav("yam://jadd?q=" + encodeURIComponent("บันทึกผังจับยาม")); setTimeout(draw, 120); }
+          onclick: async () => {
+            const qTxt = (qIn.value || "").trim() || "บันทึกผังจับยาม";
+            if (y7.computeAll && y7.saveJournalEntry) {
+              const snap = await y7.computeAll(new Date(), { source: "pwa" });
+              y7.saveJournalEntry(snap, qTxt);
+              await vaultBackup();
+              draw();
+            } else {
+              H.nav("yam://jadd?q=" + encodeURIComponent(qTxt));
+              setTimeout(draw, 250);
+            }
+          }
         }, ["➕ บันทึกผังจับยามตอนนี้"]));
 
         if (list.length) {
@@ -571,6 +593,62 @@
             box.appendChild(card);
           });
         }
+        box.appendChild(el("button", { className: "db dc", onclick: done }, ["ปิด"]));
+      };
+      draw();
+      wrap.addEventListener("click", e => { if (e.target === wrap) done(); });
+      closeDlg = done;
+      D.body.appendChild(wrap);
+    });
+  }
+
+
+  function openRefLibraryModal() {
+    return new Promise(res => {
+      const wrap = el("div", { className: "dlgw" });
+      const box = el("div", { className: "dlg", style: "max-width:520px;max-height:86vh;" });
+      wrap.appendChild(box);
+      const done = () => { wrap.remove(); closeDlg = null; res(); };
+      let tab = 0;
+      const draw = () => {
+        box.innerHTML = "";
+        const y7 = G.YAM7 || {};
+        const data = y7.getRefLibraryData ? y7.getRefLibraryData() : { general: [], tipsByGrp: {}, yamRules: [] };
+        box.appendChild(el("div", { className: "dt" }, ["📚 คลังตำรา & หลักการอ่าน"]));
+        box.appendChild(el("div", { className: "dm" }, ["รวมหลักการอ่าน เกร็ดจับยาม และวิธีไล่ยามสำหรับศึกษาเพิ่มเติม (โหมดนักพยากรณ์)"]));
+        const tabs = [
+          ["หลักการอ่าน", data.general.length],
+          ["เกร็ดจับยาม", Object.values(data.tipsByGrp).reduce((s, a) => s + a.length, 0)],
+          ["วิธีไล่ยาม", data.yamRules.length]
+        ];
+        const tbar = el("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;" });
+        tabs.forEach(([lbl, cnt], i) => {
+          const on = tab === i;
+          tbar.appendChild(el("button", {
+            style: `border:1px solid rgba(165,190,235,.22);border-radius:10px;padding:8px 6px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;background:${on ? "#ecdaae" : "#0f172a"};color:${on ? "#141a2b" : "#edf1fa"};`,
+            onclick: () => { tab = i; draw(); }
+          }, [`${lbl} (${cnt})`]));
+        });
+        box.appendChild(tbar);
+
+        const body = el("div", { style: "display:grid;gap:8px;margin-bottom:10px;" });
+        const mkCard = (title, text) => {
+          const c = el("div", { style: "padding:10px 12px;border-radius:12px;background:#0f172a;border:1px solid rgba(165,190,235,.16);" });
+          c.appendChild(el("div", { style: "font-weight:800;font-size:13.5px;color:#ecdaae;margin-bottom:4px;" }, [title]));
+          c.appendChild(el("div", { style: "font-size:13px;line-height:1.58;color:#dfe5f2;" }, [text]));
+          return c;
+        };
+        if (tab === 0) {
+          data.general.forEach(item => body.appendChild(mkCard(item.title, item.text)));
+        } else if (tab === 1) {
+          Object.entries(data.tipsByGrp).forEach(([grp, arr]) => {
+            body.appendChild(el("div", { style: "font-weight:800;font-size:13px;color:#9eb0d0;margin-top:6px;" }, [`▸ ${grp} (${arr.length})`]));
+            arr.forEach(item => body.appendChild(mkCard(item.title, item.text)));
+          });
+        } else {
+          data.yamRules.forEach(item => body.appendChild(mkCard(item.title, item.text)));
+        }
+        box.appendChild(body);
         box.appendChild(el("button", { className: "db dc", onclick: done }, ["ปิด"]));
       };
       draw();
@@ -634,7 +712,18 @@
         res();
       };
       frame.addEventListener("load", onLoad);
-      frame.srcdoc = withInsets(html, { t: 0, r: 0, b: 0, l: 0 });
+      const readSafeInsets = () => {
+        try {
+          const p = D.createElement("div");
+          p.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);";
+          D.body.appendChild(p);
+          const cs = G.getComputedStyle(p);
+          const ins = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+          p.remove();
+          return ins;
+        } catch (e) { return { t: 0, r: 0, b: 0, l: 0 }; }
+      };
+      frame.srcdoc = withInsets(html, readSafeInsets());
     });
   }
 
@@ -647,6 +736,7 @@
     openAiSettings,
     promptProPin: openProPinDialog,
     openJournal: openJournalModal,
+    openRefLibrary: openRefLibraryModal,
     refresh: refreshApp,
     onWrite: () => { vaultBackup(); }
   });
