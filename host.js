@@ -1,4 +1,4 @@
-// Yam7 Pure PWA host (V5.6.2-r9) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
+// Yam7 Pure PWA host (V5.6.2-r10) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
 // รอบ 3: ยกระบบ AI Auto-Fallback 5 ค่าย (Groq/OpenAI/Gemini/Claude/Custom) + ตั้งค่า API Key + copySafe + Guardrails จาก Satta7
 // แยกพื้นที่เก็บข้อมูลขาดจาก Satta7 100%: localStorage prefix y7fs:/y7dir: · IndexedDB Vault ชื่อ yam7_vault_v1 · Cache prefix yam7-
 (function (G) {
@@ -385,6 +385,37 @@
   const D = G.document, frame = D.getElementById("app");
   if (!frame) return;
 
+  // สูตร Satta7: บน iOS standalone (black-translucent) ค่า 100%/100dvh/innerHeight สั้นกว่าจอจริงเท่าแถบนาฬิกา
+  // วัดความสูงจอจริง (screen.height) แล้วยืด iframe ให้เต็มขอบล่างเฉพาะ iOS standalone (ไม่กระทบ Android)
+  function fitFrame() {
+    try {
+      const sc = G.screen || {}, iw = G.innerWidth || 0, ih = G.innerHeight || 0;
+      const portrait = ih >= iw;
+      const full = portrait ? Math.max(sc.width || 0, sc.height || 0) : Math.min(sc.width || 0, sc.height || 0);
+      const iosStandalone = G.navigator && G.navigator.standalone === true;
+      const gap = full - ih;
+      frame.style.height = iosStandalone && gap > 0 && gap <= 80 ? full + "px" : "";
+    } catch (e) {}
+  }
+  function syncThemeColor() {
+    try {
+      if (!pageWin || !pageWin.document) return;
+      const cs = pageWin.getComputedStyle(pageWin.document.documentElement);
+      const bg = (cs.getPropertyValue("--bg1") || cs.getPropertyValue("--bg3") || "").trim();
+      if (!bg) return;
+      D.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+        m.removeAttribute("media");
+        if (m.getAttribute("content") !== bg) m.setAttribute("content", bg);
+      });
+      D.documentElement.style.background = bg;
+      D.body.style.background = bg;
+      frame.style.background = bg;
+    } catch (e) {}
+  }
+  fitFrame();
+  G.addEventListener("resize", () => { fitFrame(); });
+  G.addEventListener("orientationchange", () => { setTimeout(() => { fitFrame(); }, 300); });
+
   let store;
   try { G.localStorage.setItem("y7t", "1"); G.localStorage.removeItem("y7t"); store = G.localStorage; }
   catch (e) {
@@ -709,6 +740,7 @@
             if (/^yam:\/\//.test(href)) { e.preventDefault(); H.nav(href); }
           });
         } catch (e) {}
+        fitFrame(); syncThemeColor();
         res();
       };
       frame.addEventListener("load", onLoad);
