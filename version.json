@@ -2,9 +2,9 @@
   "app": "Yam7",
   "title": "สัตตเลขลักษณากาล",
   "version": "5.6.2",
-  "run": "r11",
-  "build": "2026-12-22T14:40:00+07:00",
-  "cache": "yam7-5.6.2-r11",
+  "run": "r13",
+  "build": "2026-12-22T15:35:00+07:00",
+  "cache": "yam7-5.6.2-r13",
   "vault": "yam7_vault_v1",
-  "note": "Yam7 V5.6.2-r11: ปลด overflow:hidden และ position:fixed ที่ตัดขอบล่าง 62px บน iOS Standalone PWA พร้อมให้ fitFrame() ยืด html/body/iframe เต็มความสูงจอจริง (874px) 100%"
+  "note": "Yam7 V5.6.2-r13: ปรับมาตรฐานตัวอักษร 7 ชั้นและระยะ Content Blocking ทั้งแอปตามมาตรฐาน Satta7 พร้อมยกดีไซน์ตารางสัตตเลขของ Satta7 มาแทนของเดิมทั้งหมด"
 }

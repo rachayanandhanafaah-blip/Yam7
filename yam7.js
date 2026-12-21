@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r11";
+const RUN_ID = "r13";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T14:40:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T15:35:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3294,6 +3294,80 @@ html,body{max-width:100%;overflow-x:hidden}
 .tg{font-size:calc(11.5px*var(--fs));padding:0 7px}
 .tg.good{color:var(--good)}.tg.bad{color:var(--bad)}.tg.mid{color:var(--mid)}
 /* ===== v7.6.1 โหมดสว่าง · v7.9.6 แยกเป็นแท็ก style รหัส ltcss สลับ media ตามปุ่ม (ลำดับ cascade เท่าเดิม) ===== */
+
+
+/* ===== V5.6.2-r13 Satta7 Unified Typography (7-Tier) + Content Blocking + Satta7 9-Base Table ===== */
+:root{--p1:#e55f4f;--p2:#efe3a0;--p3:#ee8fb4;--p4:#6acb8f;--p5:#eb9a3a;--p6:#5eaee8;--p7:#9a8feb;--p8:#aab0bc;--ln:#a9b3cc;--onpc:#14123a;--mixw:#fff}
+@media (prefers-color-scheme:light){body:not(.dark){--p1:#c23b2e;--p2:#7d6d0e;--p3:#c9507c;--p4:#1b7c43;--p5:#b8660a;--p6:#2a79b0;--p7:#6a5bc9;--p8:#6b7280;--ln:#8d8676;--onpc:#ffffff;--mixw:#000}}
+body.light{--p1:#c23b2e;--p2:#7d6d0e;--p3:#c9507c;--p4:#1b7c43;--p5:#b8660a;--p6:#2a79b0;--p7:#6a5bc9;--p8:#6b7280;--ln:#8d8676;--onpc:#ffffff;--mixw:#000}
+
+/* 7-Tier Typography Standard (--k: Small 0.9 / Normal 1 / Large 1.125) */
+body{--k:1;--fs0:calc(var(--k)*26px);--fs1:calc(var(--k)*22px);--fs2:calc(var(--k)*18px);--fs3:calc(var(--k)*16.5px);--fs4:calc(var(--k)*15.5px);--fs5:calc(var(--k)*14px);--fs6:calc(var(--k)*12.5px);
+  font:400 var(--fs4)/1.6 -apple-system,"Thonburi","Sarabun",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body.fs1{--k:1.06}body.fs2{--k:1.14}
+h1,.yl{font-size:var(--fs1);font-weight:800;line-height:1.28;letter-spacing:.01em}
+.card h2,.card h3,.sh{font-size:var(--fs3);font-weight:700;line-height:1.38;margin:0 0 10px}
+.sub,.ktxt,.kv p{font-size:var(--fs5);line-height:1.58}
+.ksub,.m2,.t2k,.bw-meta,.ft-m{font-size:var(--fs6);line-height:1.5}
+
+/* Standardized Content Blocking & Spacing Rhythm */
+.wrap{padding-left:14px;padding-right:14px}
+.card,.hero,#sumc{padding:16px;margin:0 0 14px;border-radius:18px}
+.dec-box{padding:14px 15px;border-radius:16px;margin-top:12px}
+.dec-grid{gap:10px;margin-top:10px}
+.dec-cell{padding:11px 12px;border-radius:13px}
+.s6-mod,.pbday{padding:11px 13px;border-radius:13px;margin-top:10px;font-size:var(--fs5);line-height:1.55}
+.clean-acc,details.akd{margin-top:10px;border-radius:14px}
+.clean-acc>summary,details.akd>summary{padding:11px 14px;font-size:var(--fs5);line-height:1.4}
+.bw-row{padding:11px 13px;border-radius:13px}
+.kb-grid{gap:10px}
+.kb-card{padding:12px 13px;border-radius:14px}
+.v6-lead{font-size:var(--fs4);line-height:1.62;margin-bottom:10px}
+.v6-pt,.v6-rule{padding:11px 13px;border-radius:13px;margin-bottom:8px;font-size:var(--fs5);line-height:1.58}
+.ytabs{margin:0 -14px 10px;padding:7px 14px 9px;gap:5px}
+.ytabs a{font-size:var(--fs6);padding:8px 4px;border-radius:11px}
+
+/* ===== Satta7 9-Base Table Design (replaces old Yam7 monospace grid) ===== */
+.t2w{display:flex;gap:3px;margin:6px 0 4px;padding:6px 4px;border-radius:14px;background:color-mix(in srgb,var(--tile) 35%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.t2rn{position:relative;width:15px;flex:none}
+.t2rn span{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs6);font-weight:700;color:var(--sub)}
+.t2t{position:relative;flex:1;min-width:0;margin-top:0}
+.t2row{position:absolute;z-index:1;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:0}
+.t2t .ln{position:absolute;background:var(--ln);border-radius:1px;pointer-events:none;z-index:0;opacity:.75}
+.t2t .ln.v{width:1.5px;margin-left:-.75px}.t2t .ln.h{height:1.5px;margin-top:-.75px}
+.t2t .cell{position:relative;min-width:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0;background:transparent;color:var(--tx);padding:4px 0 2px;border-right:1px solid color-mix(in srgb,var(--line) 48%,transparent);transition:opacity .15s,background .15s;box-shadow:none}
+.t2t .cell:last-child{border-right:0}
+.t2t .cell::before{content:"";position:absolute;inset:2px 2px;border-radius:10px;pointer-events:none;z-index:0;transition:background .15s,box-shadow .15s}
+.t2t .cell b{position:relative;z-index:1;box-sizing:border-box;font:700 calc(var(--fs4) * 1.12)/1 -apple-system,"Thonburi",sans-serif;display:inline-grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--tx)}
+.t2t .cell small{position:relative;z-index:1;display:block;max-width:100%;padding:0 1px;font-family:-apple-system,"Thonburi","Sarabun",sans-serif;font-weight:500;font-size:calc(var(--k)*9.8px);line-height:1.15;color:var(--sub);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px;margin-top:2px}
+.t2t .cell small.n8{font-size:calc(var(--k)*8.8px);letter-spacing:-.4px}
+.t2t .cell small.n9{font-size:calc(var(--k)*8.2px);letter-spacing:-.45px}
+.t2t .cell small.n10{font-size:calc(var(--k)*7.8px);letter-spacing:-.5px}
+/* Sum Row (ฐาน ๔) — Satta7 pill style */
+.t2t .cell.t2s{background:transparent;border-right:0;padding:3px 0}
+.t2t .cell.t2s::before{inset:2px 2px;background:var(--tile);border-radius:9px}
+.t2t .cell.t2s b{width:auto;min-width:32px;height:26px;padding:0 6px;border-radius:99px;font-size:calc(var(--fs5) * 1.06)}
+.t2t .cell.t2s.sg-good b{color:var(--good)}.t2t .cell.t2s.sg-mid b{color:var(--mid)}.t2t .cell.t2s.sg-bad b{color:var(--bad)}
+/* Planet colors & Satta7 tap-bounce highlights */
+.t2t .cell{--pc:var(--gold)}
+.t2t .cell.p1{--pc:var(--p1)}.t2t .cell.p2{--pc:var(--p2)}.t2t .cell.p3{--pc:var(--p3)}.t2t .cell.p4{--pc:var(--p4)}.t2t .cell.p5{--pc:var(--p5)}.t2t .cell.p6{--pc:var(--p6)}.t2t .cell.p7{--pc:var(--p7)}.t2t .cell.p8{--pc:var(--p8)}
+.t2t .cell.hit::before{background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.t2t .cell.ly::before{background:color-mix(in srgb,var(--gold) 16%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 65%,transparent)}
+.t2t .cell.lag::before{background:var(--gold);box-shadow:0 2px 10px color-mix(in srgb,var(--gold) 45%,transparent)}
+.t2t .cell.lag b,.t2t .cell.lag small{color:var(--ongold)!important}
+.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>b,.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>small{opacity:.32}
+.t2t .cell.rp::before{background:color-mix(in srgb,var(--pc) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--pc)}
+.t2t .cell.rp:not(.t2s) b{color:var(--pc)}
+.t2t .cell.rp small{color:color-mix(in srgb,var(--pc) 55%,var(--mixw))}
+.t2t .cell.rb::before{background:color-mix(in srgb,var(--pc) 13%,var(--card));box-shadow:none}
+.t2t .cell.rb b{color:var(--pc);background:var(--card);box-shadow:inset 0 0 0 2px var(--pc)}
+.t2t .cell.rpf::before,.t2t .cell.rpf.rb::before{background:var(--pc);box-shadow:none}
+.t2t .cell.rpf b,.t2t .cell.rpf small,.t2t .cell.rpf.rb b,.t2t .cell.rpf.rb small{color:var(--onpc)!important;background:transparent}
+.t2t .cell.tsel::before{background:color-mix(in srgb,var(--tf,var(--gold)) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--tf,var(--gold))}
+.t2t .cell.tsm::before{box-shadow:inset 0 0 0 2px var(--tf,var(--gold))}
+.t2t .cell.tdim>b,.t2t .cell.tdim>small{opacity:.3}
+.t2t .cell.t2s.tdim>b,.t2t .cell.t2s.tdim>small{opacity:1}
+
 </style><style id="ltcss" media="${LTM}">
 :root{color-scheme:light;--tx:#26241f;--sub:#5e5a50;--tx3:#6b665a;--gold:#3a362e;--goldbg:rgba(38,36,31,.07);--card:#fffdf8;--tile:#efebe0;--tile2:#e3ded0;--line:rgba(38,36,31,.15);--good:#1a7048;--mid:#86610f;--bad:#b03a31;--mix:#a8561f;--none:#7d786c;--dim:rgba(38,36,31,.22);
 --p1:#c23b2e;--p2:#7d6d0e;--p3:#c9507c;--p4:#1b7c43;--p5:#b8660a;--p6:#2a79b0;--p7:#6a5bc9;--p8:#6b7280;
@@ -3341,7 +3415,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.16);padding:15px 16px;margin:0 0 12px}
 .hero{background:linear-gradient(160deg,rgba(var(--yr),.14),rgba(var(--yr),0) 58%),var(--card);border:1px solid rgba(var(--yr),.3);border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:16px;margin:0 0 12px}
 .meta+.card{margin-top:4px}
-#sumc{padding:13px 2px 14px}
+#sumc{padding:16px}
 /* ตารางล้นออกข้างการ์ด ๘px ทั้งสองข้าง · หัวแถว ๑๖px ช่องไฟ ๒px (ช่องกว้าง ≈ ๔๖px บนจอ ๓๙๐) */
 .t2w{margin:2px -8px 0;gap:2px}
 .t2rn{width:16px}
@@ -3350,8 +3424,8 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .t2t .cell small.n9{font-size:calc(var(--nm)*.85)}
 .t2t .cell small.n10{font-size:calc(var(--nm)*.8)}
 /* ปุ่มขนาดตัวอักษร ก ก ก (ขนาดปุ่มคงที่ ไม่คูณ --fs) */
-.m1r{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
-.m1r .m1{flex:1 1 auto;min-width:0}
+.m1r{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+.m1r .m1{flex:1 1 auto;min-width:0;font-size:calc(13.5px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctl{display:inline-flex;gap:6px;flex:none;margin-left:auto}
 .font-select{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .font-select a{margin:0;display:grid;place-items:center;min-width:25px;min-height:26px;padding:0;line-height:1;border:0;background:var(--tile);color:var(--tx);font-weight:700;text-decoration:none}
@@ -3364,7 +3438,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .meta{margin-bottom:6px}.meta>*:last-child{margin-bottom:0}
 .ytabs a.on{background:var(--gold);color:var(--ongold)}
 .ypane{display:none}.ypane.on{display:block}
-.ypane>.card:first-child{border-top:0}
+.ypane>.card:first-child{margin-top:4px}
 .dyg{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:4px;align-items:center;margin:4px 0 8px}
 .dyg .dyh{color:var(--tx3);font-size:calc(11px*var(--fs));text-align:center}
 .dyg .dyl{color:var(--sub);font-size:calc(11.5px*var(--fs));padding-right:4px;white-space:nowrap}
@@ -4546,6 +4620,26 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
   .ucard,.uhero{padding:18px 20px}
   .v6-wrap{gap:10px}
 }
+
+
+
+/* ===== V5.6.2-r13 Satta7 Unified Typography (7-Tier) + Content Blocking (User Mode) ===== */
+body{--k:1;--fs0:calc(var(--k)*26px);--fs1:calc(var(--k)*22px);--fs2:calc(var(--k)*18px);--fs3:calc(var(--k)*16.5px);--fs4:calc(var(--k)*15.5px);--fs5:calc(var(--k)*14px);--fs6:calc(var(--k)*12.5px);
+  font:400 var(--fs4)/1.6 -apple-system,"Thonburi","Sarabun",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body.fs1{--k:1.06}body.fs2{--k:1.14}
+.wrap{padding-left:14px;padding-right:14px}
+.hero,.card{padding:16px;margin-bottom:14px;border-radius:18px}
+.h1{font-size:var(--fs1);line-height:1.32;margin:10px 0 6px}
+.hdesc{font-size:var(--fs4);line-height:1.62}
+.sec-h{font-size:var(--fs3);line-height:1.38;margin:16px 2px 10px}
+.grid2{gap:10px;margin-top:12px}
+.gbox{padding:12px 13px;border-radius:14px}
+.gbox b{font-size:var(--fs5);line-height:1.4}
+.gbox p{font-size:var(--fs6);line-height:1.5}
+.note{padding:11px 13px;border-radius:13px;margin-top:10px;font-size:var(--fs5);line-height:1.55}
+.v6-lead{font-size:var(--fs4);line-height:1.62;margin-bottom:10px}
+.v6-pt,.v6-rule{padding:11px 13px;border-radius:13px;margin-bottom:8px;font-size:var(--fs5);line-height:1.58}
+.qbtn,.bw-row{border-radius:14px}
 
 </style></head><body class="fs${FS}"><div class="wrap">
 
