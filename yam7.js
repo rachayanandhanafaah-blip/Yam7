@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r13";
+const RUN_ID = "r14";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T15:35:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T16:00:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3297,6 +3297,18 @@ html,body{max-width:100%;overflow-x:hidden}
 
 
 /* ===== V5.6.2-r13 Satta7 Unified Typography (7-Tier) + Content Blocking + Satta7 9-Base Table ===== */
+
+/* ===== V5.6.2-r14 Flat 1-Layer Card Hierarchy (Zero nested 3-layer frames) ===== */
+#sumc.d4-green{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--good) 11%,var(--card)),var(--card) 58%)}
+#sumc.d4-yellow{border-color:color-mix(in srgb,var(--mid) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--mid) 11%,var(--card)),var(--card) 58%)}
+#sumc.d4-orange{border-color:color-mix(in srgb,#fb923c 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#fb923c 11%,var(--card)),var(--card) 58%)}
+#sumc.d4-red{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--bad) 11%,var(--card)),var(--card) 58%)}
+.d4card.flat-d4{border:0;background:transparent;padding:10px 0 0;margin:10px 0 0;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0}
+.d4slot,.d4s6{border:0;background:color-mix(in srgb,var(--tile) 85%,transparent)}
+#sumDetailCard .sbx{background:transparent;border:0;padding:0;border-radius:0}
+#sumDetailCard .sbx .arow+.arow{border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);padding-top:6px;margin-top:6px}
+#sumDetailCard details.akd{background:var(--tile);border:0}
+
 :root{--p1:#e55f4f;--p2:#efe3a0;--p3:#ee8fb4;--p4:#6acb8f;--p5:#eb9a3a;--p6:#5eaee8;--p7:#9a8feb;--p8:#aab0bc;--ln:#a9b3cc;--onpc:#14123a;--mixw:#fff}
 @media (prefers-color-scheme:light){body:not(.dark){--p1:#c23b2e;--p2:#7d6d0e;--p3:#c9507c;--p4:#1b7c43;--p5:#b8660a;--p6:#2a79b0;--p7:#6a5bc9;--p8:#6b7280;--ln:#8d8676;--onpc:#ffffff;--mixw:#000}}
 body.light{--p1:#c23b2e;--p2:#7d6d0e;--p3:#c9507c;--p4:#1b7c43;--p5:#b8660a;--p6:#2a79b0;--p7:#6a5bc9;--p8:#6b7280;--ln:#8d8676;--onpc:#ffffff;--mixw:#000}
@@ -3603,10 +3615,10 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 
 <nav class="ytabs" role="tablist"><a href="#" data-tab="0" class="on" role="tab">ภาพรวม</a><a href="#" data-tab="1" role="tab">สัตตเลข</a><a href="#" data-tab="2" role="tab">ยามอัฐกาล</a><a href="#" data-tab="3" role="tab">สัตตาภิธรรม</a></nav>
 <section class="ypane on" data-pane="0">
-<div class="card hero" id="sumc"><div class="h">ภาพรวม</div>
+<div class="card hero d4-${S.decision.caseKey}" id="sumc"><div class="h">ภาพรวม</div>
   <p class="t">${esc(M.title)}</p>
   <p class="r">${hm(yamStart)}–${hmE(yamEnd)} · ${ch.isNight ? "กลางคืน" : "กลางวัน"} · ${SUBN[ch.sub]}</p>
-  <div class="d4card d4-${S.decision.caseKey}">
+  <div class="d4card flat-d4">
     <div class="d4hd"><span class="d4bdg">${esc(S.decision.badge)}</span><span class="pill ${vS}" id="pill">${esc(S.agree.short)}</span></div>
     <div class="d4hl">${esc(S.decision.headline)}</div>
     <div class="d4dt">${esc(S.decision.proSummary)}</div>
@@ -3621,19 +3633,23 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
       <button type="button" class="cpbtn" id="proCopyBtn" data-copy="${esc(`${APP} (${hm(when)} น.) · ${S.decision.badge} — ${S.decision.headline} | ${S.decision.proSummary}${S.decision.s6Note.hasAlert ? " | " + S.decision.s6Note.proLine : ""}`)}">📋 คัดลอกสรุป</button>
     </div>
   </div>
-  <div class="card mn" id="proAiCard" style="margin-top:10px">
+</div>
+
+<div class="card mn" id="proAiCard">
   <div class="h">🤖 AI โหราจับยามเฉพาะหน้า (เรียบเรียงสไตล์ Satta7)</div>
   <div style="display:flex;gap:6px;margin-bottom:8px">
-    <input type="text" id="proAiIn" placeholder="พิมพ์คำถามจับยาม (วิเคราะห์ ๔ จังหวะแบบ Satta7 จากผัง ๓ ศาสตร์)..." style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-family:inherit;font-size:calc(13.5px*var(--fs))">
+    <input type="text" id="proAiIn" placeholder="พิมพ์คำถามจับยาม (วิเคราะห์ ๔ จังหวะแบบ Satta7 จากผัง ๓ ศาสตร์)..." style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-family:inherit;font-size:var(--fs5)">
     <button type="button" class="cpbtn" id="proAiGo" style="background:var(--gold);color:#141a2b;border:0;padding:8px 14px;font-weight:800">วิเคราะห์</button>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${USER_QUICK_AI.map(x => `<button type="button" class="cpbtn pro-qchip" data-q="${esc(x.q)}">${x.ic} ${esc(x.label)}</button>`).join("")}</div>
-  <div id="proAiOut" style="white-space:pre-line;font-size:calc(13px*var(--fs));line-height:1.65;padding:11px 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:8px">เลือกคำถามด่วนหรือพิมพ์คำถามเพื่อรับคำพยากรณ์สไตล์ Satta7 (ฟันธงและชั่งน้ำหนัก · ผูกเรื่องจากผัง ๓ ศาสตร์ · จุดระวัง vs ตัวช่วยพลิกเกม · แนวทางปฏิบัติทันที)</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${USER_QUICK_AI.map(x => `<button type="button" class="cpbtn pro-qchip" data-q="${esc(x.q)}">${x.ic} ${esc(x.label)}</button>`).join("")}</div>
+  <div id="proAiOut" style="white-space:pre-line;font-size:var(--fs5);line-height:1.62;padding:12px 13px;border-radius:12px;background:var(--tile);border:0;margin-bottom:10px">เลือกคำถามด่วนหรือพิมพ์คำถามเพื่อรับคำพยากรณ์สไตล์ Satta7 (ฟันธงและชั่งน้ำหนัก · ผูกเรื่องจากผัง ๓ ศาสตร์ · จุดระวัง vs ตัวช่วยพลิกเกม · แนวทางปฏิบัติทันที)</div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-    <span id="proAiStat" style="font-size:calc(11px*var(--fs));color:var(--sub)">รองรับ AI ๕ ค่าย Auto-Fallback</span>
+    <span id="proAiStat" style="font-size:var(--fs6);color:var(--sub)">รองรับ AI ๕ ค่าย Auto-Fallback</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="cpbtn" href="yam://aisettings" style="text-decoration:none">⚙️ ตั้งค่า AI</a><button type="button" class="cpbtn" id="proAiCopy">📋 คัดลอกคำตอบ</button></div>
   </div>
 </div>
+
+<div class="card mn" id="sumDetailCard">
   ${sumBody}
   <div class="hsep"></div>
   <div class="grps">${groups}</div>
