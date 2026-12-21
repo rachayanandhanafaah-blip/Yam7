@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r15";
+const RUN_ID = "r16";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T16:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T16:50:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -1914,6 +1914,35 @@ function tapRead(R, B, k, c) {
   return { p: ids(Ln), b: [], h: out.join("") };
 }
 
+function tapSumRead(R, B, col) {
+  const e = s => thaiNum(String(s)).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]));
+  const v = R.sum[col];
+  const grp = SUMGRP(v);
+  const gLbl = grp === "good" ? "ฐานดี" : grp === "bad" ? "ฐานร้าย" : "ฐานกลาง";
+  const gCls = grp === "good" ? "good" : grp === "bad" ? "bad" : "mid";
+  const rows3 = [
+    { k: "day", lab: "ฐาน ๑ วัน", h: HOUSES.day[col], p: R.day[col] },
+    { k: "month", lab: "ฐาน ๒ เดือน", h: HOUSES.month[col], p: R.month[col] },
+    { k: "year", lab: "ฐาน ๓ ปี", h: HOUSES.year[col], p: R.year[col] }
+  ];
+  const own = typeof SUM_OWN !== "undefined" ? Object.keys(SUM_OWN).filter(n => SUM_OWN[n].includes(v)).map(n => +n) : [];
+  const kp = rows3.filter(r => own.includes(r.p));
+  const mean = (typeof SUM_MEAN !== "undefined" && SUM_MEAN[v]) ? SUM_MEAN[v] : "";
+  const out = [];
+  out.push(`<div class="ph" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><b>ฐาน ๔ ฐานรวม หลัก ${TH(col + 1)} · เลข ${TH(v)} (${e(sumName(v))})</b><span class="pill ${gCls}">${gLbl}</span></div>`);
+  if (mean) out.push(`<p style="margin:0 0 8px">${e(mean)}</p>`);
+  out.push(`<div class="k">๓ ภพที่ตั้งอยู่บนฐานรองรับนี้</div>`);
+  out.push(`<div class="bar5" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rows3.map(r => {
+    const t = houseTone(r.h, r.k);
+    const tc = t > 0 ? "good" : t < 0 ? "bad" : "";
+    return `<span class="${tc}"><em>${r.lab}</em>${e(r.h)} (${e(P[r.p].n)} ${TH(r.p)})</span>`;
+  }).join("")}</div>`);
+  if (kp.length) out.push(`<p class="rl2" style="margin-top:6px"><i class="tg g">คู่กำลัง</i> ${kp.map(r => `ดาว${e(P[r.p].n)} (${TH(r.p)}) เรือน${e(r.h)}`).join(" · ")} ตกบนฐานกำลังของตัวเอง — ส่งผลเด่นชัดเป็นพิเศษ</p>`);
+  else if (own.length) out.push(`<p class="sub" style="margin-top:6px">ดาวเจ้ากำลังฐานนี้: ${own.map(n => `ดาว${e(P[n].n)} (${TH(n)})`).join(" · ")}</p>`);
+  return { p: [`day${col}`, `month${col}`, `year${col}`, `sum${col}`], b: [], h: out.join("") };
+}
+
+
 // ===== การจูน (v6.7) – ได้จากการจำลองทุก ๗ นาทีตลอดปี ๒๕๖๙ (≈๗.๕ หมื่นเวลา) =====
 // topic: off = ค่ากลางทั้งปีของเรื่องนั้น (หักออกเพื่อไม่ให้เรื่องหนึ่งเอียงดีหรือร้ายเสมอ)
 // สาเหตุที่เอียง: หลักสิบของนาทีมีแค่ ๐–๕ และเลข ๘ ๙ ตัดรอบเป็น ๑ ๒ ทำให้ดาวบางดวงตกเรือนของเรื่องบ่อยกว่าดวงอื่น
@@ -2749,7 +2778,7 @@ function dashboardHTML(snap, forceMode) {
     if (t === "g" || t === "s") {
       // v7.1.2 ลัคนาและลัคน์ ๓ ฐานย้ายไปยามอัฐกาลแล้ว → ตารางสัตตเลขไม่ไฮไลต์ช่องลัคนา/ดาวเจ้ายามในแถว ๑–๓ · คงแถบหลักที่อ่าน (ฐานรวม จรทับพื้น)
       const v = t2.rows[k][i], hit = i === t2.col;
-      return `<div class="cell tc t2${t}${t === "g" ? " p" + v + " tap" : " sg-" + SUMGRP(v)}${hit ? " hit" : ""}" data-c="${k}${i}"><b>${keep(v)}</b><small${nmCls(t === "g" ? HOUSES[k][i] : SUM_SHORT(v))}>${t === "g" ? HOUSES[k][i] : esc(SUM_SHORT(v))}</small>${tkMark(v, t === "s")}</div>`;
+      return `<div class="cell tc t2${t}${t === "g" ? " p" + v : " sg-" + SUMGRP(v)} tap${hit ? " hit" : ""}" data-c="${k}${i}"><b>${keep(v)}</b><small${nmCls(t === "g" ? HOUSES[k][i] : SUM_SHORT(v))}>${t === "g" ? HOUSES[k][i] : esc(SUM_SHORT(v))}</small>${tkMark(v, t === "s")}</div>`;
     }
     const v = B59[k][i], H = k === "b8" ? H8 : k === "b9" ? H9 : null;
     // v6.7.2: ฐาน ๕–๗ วงเลขดาวเจ้ายามเฉพาะฐานที่คู่กับแถวลัคนา (๑→๕ ๒→๖ ๓→๗) · ฐาน ๘ ๙ วงทุกช่อง
@@ -2762,6 +2791,7 @@ function dashboardHTML(snap, forceMode) {
     `<div class="t2row" style="top:${top[k]}px;height:${T2H[t]}px">${[...Array(7)].map((_, i) => t2cell(k, i)).join("")}</div>`).join("") + `</div></div>`;
   const TAP = {};
   ["day", "month", "year", "b8", "b9"].forEach(k => { for (let i = 0; i < 7; i++) TAP[`${k}${i}`] = tapRead(t2.rows, B59, k, i); });
+  for (let i = 0; i < 7; i++) TAP[`sum${i}`] = tapSumRead(t2.rows, B59, i);
   const TW = ["ร้าย", "กลาง", "ดี"];
   const t2Head = `<a class="t2m" href="yam://t2mode">🕐 ${T2MODE_TH[t2.mode]} · แตะเพื่อสลับเป็น${T2MODE_TH[t2.mode === "24" ? "12" : "24"]}</a>
     <div class="t2k"><span>เวลา <b>${hm(when)}</b> → ${T2MODE_TH[t2.mode]} ${esc(seedTxt(t2))} → <b class="ar">${keep(t2.start.map(TH).join(" "))}</b> → ตั้งเป็นหลักที่ ๑ ของแถววัน · เดือน · ปี แล้วเดินเลขไปทางขวา</span><span class="sub">ฐานวัน = ${t2.mode === "24" ? "หลักหน่วยของชั่วโมง (๒๔ ชม.)" : "ชั่วโมง (๑๒ ชม.)"} เกิน ๗ หัก ๗ · ฐานเดือน = นาทีตัวแรก · ฐานปี = นาทีตัวหลัง · ๐ แทนด้วย ๗</span></div>`;
