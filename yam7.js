@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r14";
+const RUN_ID = "r15";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T16:00:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T16:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -929,7 +929,6 @@ async function computeAll(when, opt) {
     `• ดัชนีอ้างอิง ${Math.round(S.total)}/10`,
     `• ผลชุดนี้ใช้ได้ถึง ${hmE(c.subEnd)} น. (สิ้น${sname}) · ยามถัดไป ${nextText}`,
     ...EX.kala.map(x => `${x.avoid ? "🚫" : "🧭"} ทิศพระกาฬจร: ${x.show}${x.note ? ` · ${x.note}` : ""}`),
-    ...(DI.thep ? [`🚶 เดินทางวันนี้: เทพจรอยู่${DI.thep.at} – ${DI.thep.mean}`] : []),
     ``, `1. ${SYS.base} – ผังเลข ๗ ตัว ๔ ฐาน ([ ] = ลัคนาจร)`, keep(gridTxt),
     ...lagnaLines(c, a).map(x => `• ${x}`),
     `• ลัคน์ ๓ ฐาน (ผังหลัก): ${a.lag3.map(x => `${x.kt} ${x.house}${x.on ? " [ลัคนา]" : ` (${x.note})`}`).join(" · ")}`,
@@ -2620,14 +2619,14 @@ function dashboardHTML(snap, forceMode) {
 
   // ---- ผังเลข (v6.7.4: หน้าตาเหมือนตารางสัตตเลขปริเฉท ฐาน ๑–๔ ๘ ๙ · ไม่มีฐาน ๕–๗ ไม่มีแตะ/ชิ่ง) ----
   const MGL = [["day", "g", "๑"], ["month", "g", "๒"], ["year", "g", "๓"], ["sum", "s", "๔"], ["b8", "e", "๘"], ["b9", "e", "๙"]];
-  const MGH = [{ g: 46, s: 38, e: 46 }, { g: 54, s: 46, e: 54 }, { g: 60, s: 52, e: 60 }][FS], MGAP = 6, MSEP = 14, mtop = {};
+  const MGH = [{ g: 64, s: 58, e: 64 }, { g: 68, s: 62, e: 68 }, { g: 72, s: 66, e: 72 }][FS], MGAP = 4, MSEP = 16, mtop = {};
   let mty = 0;
   MGL.forEach(([k, t], n) => { if (n) mty += ["sum", "b8"].includes(k) ? MSEP : MGAP; mtop[k] = mty; mty += MGH[t]; });
-  const mcx = (n, off) => `calc(${n} * (100% - 36px) / 7 + ${off}px)`;
+  const mcx = n => `calc(${n} * 100% / 7)`;
   const mLines = [
-    `<i class="ln v" style="left:${mcx(3, 15)};top:-3px;height:${mtop.sum - MSEP / 2 + 3}px"></i>`,
-    `<i class="ln v" style="left:${mcx(4, 21)};top:-3px;height:${mtop.sum - MSEP / 2 + 3}px"></i>`,
-    ...["month", "year"].map(k => `<i class="ln h" style="top:${mtop[k] - MGAP / 2}px;left:${mcx(2, 6)};width:calc(3 * (100% - 36px) / 7 + 24px)"></i>`),
+    `<i class="ln v" style="left:${mcx(3)};top:-3px;height:${mtop.sum - MSEP / 2 - 1}px"></i>`,
+    `<i class="ln v" style="left:${mcx(4)};top:-3px;height:${mtop.sum - MSEP / 2 - 1}px"></i>`,
+    ...["month", "year"].map(k => `<i class="ln h" style="top:${mtop[k] - MGAP / 2}px;left:${mcx(2)};width:calc(3 * 100% / 7)"></i>`),
     ...["sum", "b8"].map(k => `<i class="ln h" style="top:${mtop[k] - MSEP / 2}px;left:0;width:100%"></i>`)
   ].join("");
   const MSUM = v => (v === 20 ? "เสาร์กำลัง๒" : sumName(v).replace(/^กำลังพระ/, "").replace(/^พระ/, ""));
@@ -2725,15 +2724,15 @@ function dashboardHTML(snap, forceMode) {
   // เส้นเน้นบาง ๑.๕px ในช่องว่าง: กากบาทรอบพันธุ (หลัก ๔ × แถวเดือน) · เหนือ/ใต้แถวรวม · ระหว่างฐาน ๗ กับ ๘
   const B59 = T2.b89.B, yl = T2.L;
   const T2L = [["day", "g"], ["month", "g"], ["year", "g"], ["sum", "s"], ["b5", "n"], ["b6", "n"], ["b7", "n"], ["b8", "e"], ["b9", "e"]];
-  const T2H = [{ g: 46, s: 44, n: 34, e: 46 }, { g: 54, s: 50, n: 40, e: 54 }, { g: 60, s: 56, n: 44, e: 60 }][FS], T2GAP = 6, T2SEP = 14, top = {};
+  const T2H = [{ g: 64, s: 58, n: 46, e: 64 }, { g: 68, s: 62, n: 48, e: 68 }, { g: 72, s: 66, n: 52, e: 72 }][FS], T2GAP = 4, T2SEP = 16, top = {};
   let ty = 0;
   T2L.forEach(([k, t], n) => { if (n) ty += ["sum", "b5", "b8"].includes(k) ? T2SEP : T2GAP; top[k] = ty; ty += T2H[t]; });
   const midSep = k => top[k] - T2SEP / 2, midGap = k => top[k] - T2GAP / 2;
-  const cx = (n, off) => `calc(${n} * (100% - 36px) / 7 + ${off}px)`;   // ขอบหลัก (กว้างหลักละ (100%−๓๖)/๗ ช่องว่าง ๖px)
+  const cx = n => `calc(${n} * 100% / 7)`;
   const t2lines = [
-    `<i class="ln v" style="left:${cx(3, 15)};top:-3px;height:${midSep("sum") + 3}px"></i>`,
-    `<i class="ln v" style="left:${cx(4, 21)};top:-3px;height:${midSep("sum") + 3}px"></i>`,
-    ...["month", "year"].map(k => `<i class="ln h" style="top:${midGap(k)}px;left:${cx(2, 6)};width:calc(3 * (100% - 36px) / 7 + 24px)"></i>`),
+    `<i class="ln v" style="left:${cx(3)};top:-3px;height:${midSep("sum") - 1}px"></i>`,
+    `<i class="ln v" style="left:${cx(4)};top:-3px;height:${midSep("sum") - 1}px"></i>`,
+    ...["month", "year"].map(k => `<i class="ln h" style="top:${midGap(k)}px;left:${cx(2)};width:calc(3 * 100% / 7)"></i>`),
     ...["sum", "b5", "b8"].map(k => `<i class="ln h" style="top:${midSep(k)}px;left:0;width:100%"></i>`)
   ].join("");
   const PAIR57 = { day: "b5", month: "b6", year: "b7" };
@@ -3339,45 +3338,52 @@ h1,.yl{font-size:var(--fs1);font-weight:800;line-height:1.28;letter-spacing:.01e
 .ytabs{margin:0 -14px 10px;padding:7px 14px 9px;gap:5px}
 .ytabs a{font-size:var(--fs6);padding:8px 4px;border-radius:11px}
 
-/* ===== Satta7 9-Base Table Design (replaces old Yam7 monospace grid) ===== */
-.t2w{display:flex;gap:3px;margin:6px 0 4px;padding:6px 4px;border-radius:14px;background:color-mix(in srgb,var(--tile) 35%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+/* ===== Satta7 9-Base Table (100% Exact port from satta7_1.js chartTable) ===== */
+.t2w{display:flex;gap:2px;margin:8px -4px 4px;padding:0;background:transparent;border:0;border-radius:0}
 .t2rn{position:relative;width:15px;flex:none}
-.t2rn span{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs6);font-weight:700;color:var(--sub)}
+.t2rn span{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs6);font-weight:600;color:var(--sub)}
 .t2t{position:relative;flex:1;min-width:0;margin-top:0}
 .t2row{position:absolute;z-index:1;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:0}
-.t2t .ln{position:absolute;background:var(--ln);border-radius:1px;pointer-events:none;z-index:0;opacity:.75}
-.t2t .ln.v{width:1.5px;margin-left:-.75px}.t2t .ln.h{height:1.5px;margin-top:-.75px}
-.t2t .cell{position:relative;min-width:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0;background:transparent;color:var(--tx);padding:4px 0 2px;border-right:1px solid color-mix(in srgb,var(--line) 48%,transparent);transition:opacity .15s,background .15s;box-shadow:none}
+.t2t .ln{position:absolute;background:var(--ln);border-radius:1px;pointer-events:none;z-index:0;opacity:.85}
+.t2t .ln.v{width:2px;margin-left:-1px}.t2t .ln.h{height:2px;margin-top:-1px}
+.t2t .cell{position:relative;min-width:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0;background:transparent!important;color:var(--tx);cursor:pointer;padding:9px 0 4px;border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);transition:opacity .15s,background .15s;box-shadow:none!important}
 .t2t .cell:last-child{border-right:0}
-.t2t .cell::before{content:"";position:absolute;inset:2px 2px;border-radius:10px;pointer-events:none;z-index:0;transition:background .15s,box-shadow .15s}
-.t2t .cell b{position:relative;z-index:1;box-sizing:border-box;font:700 calc(var(--fs4) * 1.12)/1 -apple-system,"Thonburi",sans-serif;display:inline-grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--tx)}
-.t2t .cell small{position:relative;z-index:1;display:block;max-width:100%;padding:0 1px;font-family:-apple-system,"Thonburi","Sarabun",sans-serif;font-weight:500;font-size:calc(var(--k)*9.8px);line-height:1.15;color:var(--sub);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px;margin-top:2px}
-.t2t .cell small.n8{font-size:calc(var(--k)*8.8px);letter-spacing:-.4px}
-.t2t .cell small.n9{font-size:calc(var(--k)*8.2px);letter-spacing:-.45px}
-.t2t .cell small.n10{font-size:calc(var(--k)*7.8px);letter-spacing:-.5px}
-/* Sum Row (ฐาน ๔) — Satta7 pill style */
-.t2t .cell.t2s{background:transparent;border-right:0;padding:3px 0}
-.t2t .cell.t2s::before{inset:2px 2px;background:var(--tile);border-radius:9px}
-.t2t .cell.t2s b{width:auto;min-width:32px;height:26px;padding:0 6px;border-radius:99px;font-size:calc(var(--fs5) * 1.06)}
+.t2t .cell.t2n{padding:0}
+.t2t .cell::before{content:"";position:absolute;inset:2px 3px;border-radius:10px;pointer-events:none;z-index:0;transition:background .15s,box-shadow .15s}
+.t2t .cell b{position:relative;z-index:1;box-sizing:border-box;font:700 calc(var(--fs0) * 1.04)/1 -apple-system,"Thonburi",sans-serif;display:inline-grid;place-items:center;width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--tx);background:transparent}
+.t2t .cell.t2n b{width:32px;height:32px;min-width:32px}
+.t2t .cell small{position:relative;z-index:1;display:block;max-width:100%;padding:0 2px;font-family:-apple-system,"Thonburi","Sarabun",sans-serif;font-weight:500;font-size:calc(var(--k)*10px);line-height:1.15;color:var(--sub);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px;margin-top:2px}
+.t2t .cell small.n8{font-size:calc(var(--k)*9px);letter-spacing:-.4px}
+.t2t .cell small.n9{font-size:calc(var(--k)*8.5px);letter-spacing:-.45px}
+.t2t .cell small.n10{font-size:calc(var(--k)*8px);letter-spacing:-.5px}
+.t2t .cell .tki{position:absolute;top:5px;right:5px;display:inline-flex;align-items:center;gap:1px;line-height:1;font-style:normal;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.t2t .cell .tkis{display:block;width:calc(var(--k)*9.5px);height:calc(var(--k)*9.5px)}
+/* Sum Row (ฐาน ๔) — Exact Satta7 pill */
+.t2t .cell.t2s{background:transparent!important;border-right:0;padding:6px 0 4px}
+.t2t .cell.t2s::before{inset:2px 2px;background:var(--tile)}
+.t2t .cell.t2s b{width:auto;min-width:36px;height:30px;padding:0 7px;border-radius:99px;font-size:calc(var(--fs1) * 1.02);letter-spacing:0}
 .t2t .cell.t2s.sg-good b{color:var(--good)}.t2t .cell.t2s.sg-mid b{color:var(--mid)}.t2t .cell.t2s.sg-bad b{color:var(--bad)}
-/* Planet colors & Satta7 tap-bounce highlights */
+/* Exact Satta7 Planet Colors & Tap-Bounce */
 .t2t .cell{--pc:var(--gold)}
 .t2t .cell.p1{--pc:var(--p1)}.t2t .cell.p2{--pc:var(--p2)}.t2t .cell.p3{--pc:var(--p3)}.t2t .cell.p4{--pc:var(--p4)}.t2t .cell.p5{--pc:var(--p5)}.t2t .cell.p6{--pc:var(--p6)}.t2t .cell.p7{--pc:var(--p7)}.t2t .cell.p8{--pc:var(--p8)}
 .t2t .cell.hit::before{background:color-mix(in srgb,var(--gold) 14%,var(--card))}
 .t2t .cell.ly::before{background:color-mix(in srgb,var(--gold) 16%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 65%,transparent)}
 .t2t .cell.lag::before{background:var(--gold);box-shadow:0 2px 10px color-mix(in srgb,var(--gold) 45%,transparent)}
 .t2t .cell.lag b,.t2t .cell.lag small{color:var(--ongold)!important}
-.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>b,.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>small{opacity:.32}
+.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)::before{background:transparent}
+.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>b,.t2t.tapping .cell:not(.t2s):not(.rp):not(.rb):not(.rpf)>small{opacity:.34}
 .t2t .cell.rp::before{background:color-mix(in srgb,var(--pc) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--pc)}
 .t2t .cell.rp:not(.t2s) b{color:var(--pc)}
 .t2t .cell.rp small{color:color-mix(in srgb,var(--pc) 55%,var(--mixw))}
 .t2t .cell.rb::before{background:color-mix(in srgb,var(--pc) 13%,var(--card));box-shadow:none}
 .t2t .cell.rb b{color:var(--pc);background:var(--card);box-shadow:inset 0 0 0 2px var(--pc)}
+.t2t .cell.rb small{color:color-mix(in srgb,var(--pc) 45%,var(--mixw))}
+.t2t .cell.rp.rb:not(.rpf)::before{background:color-mix(in srgb,var(--pc) 30%,var(--card));box-shadow:none}
 .t2t .cell.rpf::before,.t2t .cell.rpf.rb::before{background:var(--pc);box-shadow:none}
 .t2t .cell.rpf b,.t2t .cell.rpf small,.t2t .cell.rpf.rb b,.t2t .cell.rpf.rb small{color:var(--onpc)!important;background:transparent}
 .t2t .cell.tsel::before{background:color-mix(in srgb,var(--tf,var(--gold)) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--tf,var(--gold))}
 .t2t .cell.tsm::before{box-shadow:inset 0 0 0 2px var(--tf,var(--gold))}
-.t2t .cell.tdim>b,.t2t .cell.tdim>small{opacity:.3}
+.t2t .cell.tdim>b,.t2t .cell.tdim>small{opacity:.34}
 .t2t .cell.t2s.tdim>b,.t2t .cell.t2s.tdim>small{opacity:1}
 
 </style><style id="ltcss" media="${LTM}">
@@ -3609,7 +3615,6 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
   ${EXr.map(x => `<div class="m3">🌟 ฤกษ์พรหมประสิทธิ์: <b>${esc(x.text)}</b> ${"⭐".repeat(x.stars)}${x.note ? ` · ${esc(x.note)}` : ""}</div>`).join("")}
   ${EXk.map(x => `<div class="m3">${x.avoid ? "🚫" : "🧭"} ทิศพระกาฬจร: <b class="${x.avoid ? "bad" : "mid"}t">${esc(x.show)}</b>${x.note ? ` · ${esc(x.note)}` : ""}</div>`).join("")}
   ${cxR}${cxK}
-  ${DI.thep ? `<div class="m3">🚶 เดินทางวันนี้: เทพจรอยู่${esc(DI.thep.at)} – <span class="${DI.thep.tone > 0 ? "good" : "bad"}t">${esc(DI.thep.mean)}</span></div>` : ""}
   ${warn}
 </div>
 
