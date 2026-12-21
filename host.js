@@ -1,4 +1,4 @@
-// Yam7 Pure PWA host (V5.6.2-r10) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
+// Yam7 Pure PWA host (V5.6.2-r11) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
 // รอบ 3: ยกระบบ AI Auto-Fallback 5 ค่าย (Groq/OpenAI/Gemini/Claude/Custom) + ตั้งค่า API Key + copySafe + Guardrails จาก Satta7
 // แยกพื้นที่เก็บข้อมูลขาดจาก Satta7 100%: localStorage prefix y7fs:/y7dir: · IndexedDB Vault ชื่อ yam7_vault_v1 · Cache prefix yam7-
 (function (G) {
@@ -392,9 +392,21 @@
       const sc = G.screen || {}, iw = G.innerWidth || 0, ih = G.innerHeight || 0;
       const portrait = ih >= iw;
       const full = portrait ? Math.max(sc.width || 0, sc.height || 0) : Math.min(sc.width || 0, sc.height || 0);
-      const iosStandalone = G.navigator && G.navigator.standalone === true;
+      const ua = (G.navigator && G.navigator.userAgent) || "";
+      const isIOS = /iP(hone|ad|od)/.test(ua) || (G.navigator && G.navigator.platform === "MacIntel" && G.navigator.maxTouchPoints > 1);
+      const iosStandalone = (G.navigator && G.navigator.standalone === true) ||
+        (isIOS && G.matchMedia && G.matchMedia("(display-mode: standalone)").matches);
       const gap = full - ih;
-      frame.style.height = iosStandalone && gap > 0 && gap <= 80 ? full + "px" : "";
+      if (iosStandalone && gap > 0 && gap <= 160) {
+        const px = full + "px";
+        D.documentElement.style.height = px;
+        D.body.style.height = px;
+        frame.style.height = px;
+      } else {
+        D.documentElement.style.height = "";
+        D.body.style.height = "";
+        frame.style.height = "";
+      }
     } catch (e) {}
   }
   function syncThemeColor() {

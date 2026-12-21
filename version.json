@@ -2,9 +2,9 @@
   "app": "Yam7",
   "title": "สัตตเลขลักษณากาล",
   "version": "5.6.2",
-  "run": "r10",
-  "build": "2026-12-22T14:25:00+07:00",
-  "cache": "yam7-5.6.2-r10",
+  "run": "r11",
+  "build": "2026-12-22T14:40:00+07:00",
+  "cache": "yam7-5.6.2-r11",
   "vault": "yam7_vault_v1",
-  "note": "Yam7 V5.6.2-r10: ยกสูตร fitFrame() + syncThemeColor() จาก Satta7 แก้ปัญหาขอบล่างขาดบน iOS Standalone PWA (black-translucent) ให้เต็มจอ 100% โดยไม่กระทบ Android"
+  "note": "Yam7 V5.6.2-r11: ปลด overflow:hidden และ position:fixed ที่ตัดขอบล่าง 62px บน iOS Standalone PWA พร้อมให้ fitFrame() ยืด html/body/iframe เต็มความสูงจอจริง (874px) 100%"
 }
