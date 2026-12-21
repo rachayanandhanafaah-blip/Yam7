@@ -54,11 +54,11 @@
 //   · การ์ดจับยามเฉพาะเรื่อง ๒๘ เรื่อง (เรือนตาม ภาค ๑ หน้า ๑๑๓–๑๑๕) + กฎสุขภาพ อุบัติเหตุ ผ่าตัด ยานพาหนะ ต่างประเทศ · ลักษณะดาว
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
-const VERSION = "4.1.0";
-const RUN_ID = "pwa";
+const VERSION = "5.6.2";
+const RUN_ID = "r4";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T09:00:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T11:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -1160,7 +1160,20 @@ const normTM = v => (["dark", "light"].includes(String(v)) ? String(v) : "auto")
 const themeSet = () => { try { return normTM((readJSON(F_SETTINGS) || {}).theme); } catch (e) { return "auto"; } };
 // v4.0.0 โหมดแอป: user = ผู้ใช้ทั่วไป (ภาษาคนล้วน 100%) · pro = นักพยากรณ์ (ผัง 3 ศาสตร์ + หลักฐานตำราครบ)
 const normMode = v => (String(v) === "pro" ? "pro" : "user");
-const modeSet = () => { try { return normMode((readJSON(F_SETTINGS) || {}).appMode); } catch (e) { return "user"; } };
+const proUnlockedSet = () => { try { return !!(readJSON(F_SETTINGS) || {}).proUnlocked; } catch (e) { return false; } };
+function verifyProPin(raw) {
+  const s = String(raw || "").trim();
+  if (!/^\d{4}$/.test(s)) return false;
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h === 1752764;
+}
+const modeSet = () => {
+  try {
+    const m = normMode((readJSON(F_SETTINGS) || {}).appMode);
+    return (m === "pro" && !proUnlockedSet()) ? "user" : m;
+  } catch (e) { return "user"; }
+};
 // v4.0.0-r005 ตัวเลือกผูกวันเกิดเจ้าชะตา (Optional · เก็บใน settings.json คีย์ birthDay → สำรองใน yam7_vault_v1)
 // ค่า 1=อาทิตย์ 2=จันทร์ 3=อังคาร 4=พุธกลางวัน 8=พุธกลางคืน 5=พฤหัสบดี 6=ศุกร์ 7=เสาร์ · null=ไม่ผูก
 const BIRTH_DAY_OPTS = [
@@ -3069,6 +3082,18 @@ li:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;b
 .ht{color:var(--sub);font-variant-numeric:tabular-nums}.hv{font-weight:700;font-size:calc(12px*var(--fs))}.hv.good{color:var(--good)}.hv.mid{color:var(--mid)}.hv.bad{color:var(--bad)}.hh{color:var(--sub)}
 .btn{display:block;text-align:center;text-decoration:none;background:var(--gold);color:var(--ongold);font-weight:800;font-size:calc(16px*var(--fs));border-radius:16px;padding:14px;margin:4px 0 12px;box-shadow:0 4px 18px rgba(var(--yr),.32)}
 .lnk{display:block;text-align:center;text-decoration:none;color:var(--sub);font-size:calc(12.5px*var(--fs));margin:0 0 10px}
+.v6-wrap{display:grid;gap:8px}
+.v6-lead{padding:11px 12px;border-radius:12px;background:rgba(236,218,174,.08);border:1px solid rgba(236,218,174,.28);line-height:1.65}
+.v6-lead-tag{font-size:calc(11px*var(--fs));font-weight:800;color:var(--gold);margin-bottom:4px;letter-spacing:.2px}
+.v6-pt{padding:10px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);line-height:1.6}
+.v6-pt.warn{border-color:rgba(248,113,113,.38);background:rgba(248,113,113,.06)}
+.v6-pt-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:calc(13px*var(--fs));margin-bottom:4px;color:var(--tx)}
+.v6-pt-b{font-size:calc(12.8px*var(--fs));color:var(--tx);opacity:.94}
+.v6-rule{padding:10px 12px;border-radius:11px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.32);line-height:1.6}
+.v6-ev{display:inline;padding:1px 6px;border-radius:6px;font-size:calc(11.5px*var(--fs));font-weight:700;margin:0 2px}
+.v6-ev.pos{background:rgba(74,222,128,.16);color:#4ade80}
+.v6-ev.neg{background:rgba(248,113,113,.16);color:#f87171}
+.v6-ev.neu{background:rgba(236,218,174,.14);color:var(--gold)}
 .foot{font-size:calc(11px*var(--fs));color:var(--sub);text-align:center;line-height:1.6;margin-top:4px}
 .brand svg{width:30px;height:30px}
 .m3{font-size:calc(12.5px*var(--fs));color:var(--sub);margin-top:5px;line-height:1.45}
@@ -3493,6 +3518,19 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
       <button type="button" class="cpbtn" id="proCopyBtn" data-copy="${esc(`${APP} (${hm(when)} น.) · ${S.decision.badge} — ${S.decision.headline} | ${S.decision.proSummary}${S.decision.s6Note.hasAlert ? " | " + S.decision.s6Note.proLine : ""}`)}">📋 คัดลอกสรุป</button>
     </div>
   </div>
+  <div class="card mn" id="proAiCard" style="margin-top:10px">
+  <div class="h">🤖 AI โหราจับยามเฉพาะหน้า (เรียบเรียงสไตล์ Satta7)</div>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <input type="text" id="proAiIn" placeholder="พิมพ์คำถามจับยาม (วิเคราะห์ ๔ จังหวะแบบ Satta7 จากผัง ๓ ศาสตร์)..." style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-family:inherit;font-size:calc(13.5px*var(--fs))">
+    <button type="button" class="cpbtn" id="proAiGo" style="background:var(--gold);color:#141a2b;border:0;padding:8px 14px;font-weight:800">วิเคราะห์</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${USER_QUICK_AI.map(x => `<button type="button" class="cpbtn pro-qchip" data-q="${esc(x.q)}">${x.ic} ${esc(x.label)}</button>`).join("")}</div>
+  <div id="proAiOut" style="white-space:pre-line;font-size:calc(13px*var(--fs));line-height:1.65;padding:11px 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:8px">เลือกคำถามด่วนหรือพิมพ์คำถามเพื่อรับคำพยากรณ์สไตล์ Satta7 (ฟันธงและชั่งน้ำหนัก · ผูกเรื่องจากผัง ๓ ศาสตร์ · จุดระวัง vs ตัวช่วยพลิกเกม · แนวทางปฏิบัติทันที)</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+    <span id="proAiStat" style="font-size:calc(11px*var(--fs));color:var(--sub)">รองรับ AI ๕ ค่าย Auto-Fallback</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="cpbtn" href="yam://aisettings" style="text-decoration:none">⚙️ ตั้งค่า AI</a><button type="button" class="cpbtn" id="proAiCopy">📋 คัดลอกคำตอบ</button></div>
+  </div>
+</div>
   ${sumBody}
   <div class="hsep"></div>
   <div class="grps">${groups}</div>
@@ -3531,32 +3569,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
       BW.top3.map(w => `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:6px"><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141a2b;font-weight:800;font-size:12px;flex:none">${TH(w.rank)}</span><div style="min-width:0"><div style="font-weight:700;font-size:calc(13.5px*var(--fs))">${esc(w.range)} · ${esc(w.badge)}</div><div style="font-size:calc(12px*var(--fs));color:var(--sub);margin-top:2px">ยาม ${TH(w.yamNo)} ${esc(w.yamName)} (${esc(w.lordName)} · ${esc(w.subName)}) · ลัคนาจร${esc(w.lagnaHouse)} · ฐาน ${TH(w.sum)} · อัฐกาล${esc(w.baseTone)}/ปริเฉท${esc(w.t2Tone)} · ${esc(w.waitTxt)}</div></div></div>`).join("");
   })()}
 </div>
-<div class="card mn" id="proJournalCard">
-  <div class="h">📓 สมุดบันทึกผลจับยาม (Horary Journal · yam7_vault_v1)</div>
-  ${(() => {
-    const JL = readJournal(), JS = journalStats(JL);
-    const bar = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="sub">ทั้งหมด ${TH(JS.total)} · เฉลยแล้ว ${TH(JS.resolved)} (ตรง ${TH(JS.hit)} · ใกล้เคียง ${TH(JS.partial)} · ไม่ตรง ${TH(JS.miss)}${JS.resolved ? ` · แม่นยำ ${TH(JS.hitRatePct)}%` : ""})</span><a class="cpbtn" href="yam://jadd?q=${encodeURIComponent("บันทึกผังจับยาม " + hm(when) + " น.")}" style="text-decoration:none">➕ บันทึกผังตอนนี้</a></div>`;
-    if (!JL.length) return bar + `<div class="sub">ยังไม่มีรายการบันทึก กดปุ่มด้านบนเพื่อบันทึกผัง ๓ ศาสตร์ลง yam7_vault_v1 แล้วกลับมาติ๊กเฉลยผลจริงทีหลังได้ครับ</div>`;
-    return bar + JL.slice(0, 15).map(e => {
-      const om = OUTCOME_META[e.outcome] || OUTCOME_META.pending;
-      const cs = e.chartSnapshot || {};
-      return `<div style="padding:9px 10px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:6px"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:calc(13px*var(--fs))">${esc(e.question)}</b><span class="sub" style="white-space:nowrap">${esc(e.dateThai)} ${esc(e.hm)}</span></div><div class="sub" style="margin:3px 0">${esc(e.decision.badge)} · ยาม ${TH(cs.yamNo || "")} ${esc(cs.yamLord || "")} (${esc(cs.subName || "")}) · ลัคนา${esc(cs.lagnaHouse || "")} · ปริเฉท ${esc(cs.t2Code || "")} · ${esc(om.ic)} ${esc(om.label)}</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px"><a class="cpbtn" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=hit" style="text-decoration:none">✅ ตรง</a><a class="cpbtn" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=partial" style="text-decoration:none">〰️ ใกล้เคียง</a><a class="cpbtn" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=miss" style="text-decoration:none">❌ ไม่ตรง</a><a class="cpbtn" href="yam://jdel?id=${encodeURIComponent(e.id)}" style="text-decoration:none;color:var(--bad)">🗑️ ลบ</a></div></div>`;
-    }).join("");
-  })()}
-</div>
-<div class="card mn" id="proAiCard">
-  <div class="h">🤖 AI โหราจับยามเฉพาะหน้า (โหมดนักพยากรณ์)</div>
-  <div style="display:flex;gap:6px;margin-bottom:8px">
-    <input type="text" id="proAiIn" placeholder="พิมพ์คำถามจับยาม (ส่งผัง ๓ ศาสตร์ + ทักษาวันจร + ยามต้น/กลาง/ปลาย)..." style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-family:inherit;font-size:calc(13px*var(--fs))">
-    <button type="button" class="cpbtn" id="proAiGo" style="background:var(--gold);color:#141a2b;border:0;padding:8px 12px">วิเคราะห์</button>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${USER_QUICK_AI.map(x => `<button type="button" class="cpbtn pro-qchip" data-q="${esc(x.q)}">${x.ic} ${esc(x.label)}</button>`).join("")}</div>
-  <div id="proAiOut" style="white-space:pre-line;font-size:calc(13px*var(--fs));line-height:1.6;padding:10px 11px;border-radius:11px;background:var(--tile);border:1px solid var(--line);margin-bottom:8px">เลือกคำถามด่วนหรือพิมพ์คำถามเพื่อให้ AI อ่านหลักฐาน ๓ ศาสตร์ + ทักษาวันจร + ช่วงยามสดครับ</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-    <span id="proAiStat" style="font-size:calc(11px*var(--fs));color:var(--sub)">รองรับ AI ๕ ค่าย Auto-Fallback</span>
-    <div style="display:flex;gap:6px"><a class="cpbtn" href="yam://aisettings" style="text-decoration:none">⚙️ ตั้งค่า AI</a><button type="button" class="cpbtn" id="proAiCopy">📋 คัดลอกคำตอบ</button></div>
-  </div>
-</div>
+
 ${hist ? `<div class="card mn"><div class="h">ประวัติการจับยาม</div>${hist}</div>` : ""}
 </section>
 
@@ -3590,6 +3603,11 @@ ${S6O.yu || ""}
 
 <a class="btn" href="yam://refresh">↻ จับยามใหม่ตอนนี้</a>
 <a class="lnk" href="yam://menu">⚙️ เมนู / ตั้งค่า</a>
+<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <a class="cpbtn" href="yam://aisettings" style="text-decoration:none">🤖 ตั้งค่า API</a>
+  <a class="cpbtn" href="yam://hardrefresh" style="text-decoration:none">🚀 อัปเดตแอป / เคลียร์แคช</a>
+  <a class="cpbtn" href="yam://prolock" style="text-decoration:none">🔒 ล็อกโหมดนักทำนาย</a>
+</div>
 <div class="foot">${srcFoot}<br>คำนวณ ${esc(hm(new Date(snap.computedAt)))} น. · ${esc(verLine())}<br>กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล ไม่ใช่ตำราโดยตรง ใช้เพื่อความบันเทิง</div>
 </div>
 <script>
@@ -3683,27 +3701,63 @@ function showTab(n){n=+n||0;if(n<0||n>3)n=0;window.YTAB=n;
     var orig=b.textContent;
     cpSafe(b.getAttribute("data-copy")||"").then(function(ok){b.textContent=ok?"✓ คัดลอกแล้ว":"คัดลอกไม่ได้";setTimeout(function(){b.textContent=orig;},1800);});
   });
-  var pIn=document.getElementById("proAiIn"), pGo=document.getElementById("proAiGo"), pOut=document.getElementById("proAiOut"), pStat=document.getElementById("proAiStat"), pCp=document.getElementById("proAiCopy");
+  var pIn=document.getElementById("proAiIn"), pGo=document.getElementById("proAiGo"), pOut=document.getElementById("proAiOut"), pStat=document.getElementById("proAiStat"), pCp=document.getElementById("proAiCopy"), pRaw="";
   var PRO_AI_CTX=${JSON.stringify({ snapIso: snap.questionTime, base: buildYamAiPrompts(snap, "", "pro"), fallback: zeroAiHoraryReply(snap, "", "pro") }).replace(/</g, "\u003c")};
+  function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function fmtProBody(txt,kind){
+    var safe=escH(txt);
+    var tone=kind==="warn"?"neg":kind==="rule"?"pos":"neu";
+    return safe.replace(/\\(([^()]{3,360})\\)/g,function(m,inner){
+      if(!/(ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|คู่|อัฐกาล|ทิศยาม|เจ้าชะตา|กลุ่มยาม)/.test(inner))return m;
+      var ct=/(กาลี|กาลกิณี|เสีย|เป็นโทษ|คู่ศัตรู|พลัดพราก|ติดขัด|สะดุด|แรงต้าน|ระวัง)/.test(inner)?"neg":/(ศรี|เดช|มนตรี|คู่มิตร|คู่สมพล|ศุภเคราะห์|เป็นคุณ|หนุน|เปิด|ดี|ได้)/.test(inner)?"pos":tone;
+      return '<span class="v6-ev '+ct+'" data-pro="1">('+inner+')</span>';
+    });
+  }
+  function renderProCards(raw){
+    pRaw=String(raw||"").trim();
+    if(!pOut)return;
+    var clean=pRaw.replace(/\\*\\*(.+?)\\*\\*/g,"$1").replace(/^#{1,4}\\s*/gm,"").trim();
+    var blocks=clean.split(/\\n\\s*\\n+/).map(function(x){return x.trim();}).filter(Boolean);
+    if(blocks.length<2){pOut.innerHTML='<div class="v6-lead">'+fmtProBody(clean,"lead")+'</div>';return;}
+    var parts=[];
+    for(var i=0;i<blocks.length;i++){
+      var blk=blocks[i], m=/^([^:\\n]{3,80}):\\s+([\\s\\S]+)$/.exec(blk);
+      if(i===0&&!m){
+        parts.push('<div class="v6-lead"><div class="v6-lead-tag">✨ สรุปแก่นสำคัญ</div><div>'+fmtProBody(blk,"lead")+'</div></div>');
+      }else if(m){
+        var h=m[1].trim(), b=m[2].trim();
+        if(/^(กติกาสั้น|หลักคิดสั้น|วิธีรับมือ|สรุปกติกา|แนวทางปฏิบัติ)/.test(h)){
+          parts.push('<div class="v6-rule"><div class="v6-pt-h"><span>📌</span><span>'+escH(h)+'</span></div><div class="v6-pt-b">'+fmtProBody(b,"rule")+'</div></div>');
+        }else if(/(ระวัง|เสี่ยง|ข้อเสีย|สะดุด|ย้อนแย้ง|ติดขัด|จุดอ่อน|กดดัน|ปะทะ|รั่ว)/.test(h)){
+          parts.push('<div class="v6-pt warn"><div class="v6-pt-h"><span>⚠️</span><span>'+escH(h)+'</span></div><div class="v6-pt-b">'+fmtProBody(b,"warn")+'</div></div>');
+        }else{
+          parts.push('<div class="v6-pt"><div class="v6-pt-h"><span>✦</span><span>'+escH(h)+'</span></div><div class="v6-pt-b">'+fmtProBody(b,"norm")+'</div></div>');
+        }
+      }else{
+        parts.push('<div class="v6-pt"><div class="v6-pt-b">'+fmtProBody(blk,"norm")+'</div></div>');
+      }
+    }
+    pOut.innerHTML='<div class="v6-wrap">'+parts.join("")+'</div>';
+  }
   function askProAi(q){
     var text=(q||"").trim()||"วิเคราะห์ผังจับยามตอนนี้";
     if(pIn)pIn.value=text;
     var host=window.parent&&window.parent.Y7HOST, y7=window.parent&&window.parent.YAM7;
     if(!host||!host.askHoraryAi||!(host.getAiCfg&&host.getAiCfg().apiKey)){
-      if(pOut)pOut.textContent="คำถาม: "+text+"\n\n"+PRO_AI_CTX.fallback;
-      if(pStat)pStat.textContent="📖 สรุปหลักฐาน ๓ ศาสตร์แบบออฟไลน์ (กด ⚙️ ตั้งค่า AI เพื่อเรียก AI ๕ ค่าย)";
+      renderProCards(PRO_AI_CTX.fallback);
+      if(pStat)pStat.textContent="📖 สรุปสไตล์ Satta7 แบบออฟไลน์ (กด ⚙️ ตั้งค่า AI เพื่อเรียก AI ๕ ค่าย)";
       return;
     }
-    if(pOut)pOut.textContent="กำลังวิเคราะห์ผัง ๓ ศาสตร์ + ทักษาวันจร...";
+    if(pOut)pOut.textContent="กำลังผูกเรื่องคำพยากรณ์ ๓ ศาสตร์สไตล์ Satta7...";
     if(pStat)pStat.textContent="⏳ กำลังเรียก AI ๕ ค่าย...";
     host.askHoraryAi({
       cacheId: PRO_AI_CTX.snapIso, mode: "pro", question: text,
       systemPrompt: PRO_AI_CTX.base.systemPrompt,
-      userPrompt: "คำถามที่ผู้ใช้ถามเดี๋ยวนี้: \""+text+"\"\n\n"+PRO_AI_CTX.base.userPrompt.replace(/^คำถามที่ผู้ใช้ถามเดี๋ยวนี้:[^\n]*\n\n/,""),
+      userPrompt: "คำถามที่ผู้ใช้ถามเดี๋ยวนี้: \\""+text+"\\"\\n\\n"+PRO_AI_CTX.base.userPrompt.replace(/^คำถามที่ผู้ใช้ถามเดี๋ยวนี้:[^\\n]*\\n\\n/,""),
       sanitize: y7&&y7.sanitizeYamAiReply?function(t){return y7.sanitizeYamAiReply(t,"pro");}:undefined
     }).then(function(res){
-      if(res&&res.ok&&res.text){ if(pOut)pOut.textContent=res.text; if(pStat)pStat.textContent="✨ "+(res.providerLabel||"AI")+" · "+(res.model||""); }
-      else { if(pOut)pOut.textContent=PRO_AI_CTX.fallback; if(pStat)pStat.textContent="⚠️ ใช้สรุปออฟไลน์สำรอง"; }
+      if(res&&res.ok&&res.text){ renderProCards(res.text); if(pStat)pStat.textContent="✨ "+(res.providerLabel||"AI")+" · "+(res.model||""); }
+      else { renderProCards(PRO_AI_CTX.fallback); if(pStat)pStat.textContent="⚠️ ใช้สรุปออฟไลน์สำรอง"; }
     });
   }
   if(pGo)pGo.addEventListener("click",function(){askProAi(pIn.value);});
@@ -3711,7 +3765,7 @@ function showTab(n){n=+n||0;if(n<0||n>3)n=0;window.YTAB=n;
   for(var pq=0;pq<pqs.length;pq++)pqs[pq].addEventListener("click",function(){askProAi(this.getAttribute("data-q"));});
   if(pCp)pCp.addEventListener("click",function(){
     var orig=pCp.textContent;
-    cpSafe(pOut?pOut.textContent:"").then(function(ok){pCp.textContent=ok?"✓ คัดลอกแล้ว":"คัดลอกไม่ได้";setTimeout(function(){pCp.textContent=orig;},1800);});
+    cpSafe(pRaw||(pOut?pOut.textContent:"")).then(function(ok){pCp.textContent=ok?"✓ คัดลอกแล้ว":"คัดลอกไม่ได้";setTimeout(function(){pCp.textContent=orig;},1800);});
   });
 })();
 </script></body></html>`;
@@ -4037,7 +4091,9 @@ function sanitizeYamAiReply(text, mode) {
     .replace(/\*/g, "")
     .trim();
   for (const [re, rep] of BIZ_JARGON_REPLACE) s = s.replace(re, rep);
+  s = s.replace(/(?:โซน)?ไฟ(?:เขียว|เหลือง|แดง)/g, "จังหวะนี้").replace(/\(\s*\d+(?:\.\d+)?\s*\/\s*10\s*\)/g, "");
   if (normMode(mode) === "user") {
+    s = s.replace(/\([^)]*(?:ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|ศุภเคราะห์|บาปเคราะห์|เกตุ|ราหู)[^)]*\)/g, "");
     for (const [re, rep] of USER_ASTRO_SCRUB) s = s.replace(re, rep);
   }
   return s.replace(/\n{3,}/g, "\n\n").trim();
@@ -4160,54 +4216,100 @@ function yamAiContext(snap, question, mode) {
   };
 }
 
+const YAM_TONE_ANCHOR_USER = `ตัวอย่างสำนวนและโครงสร้างมาตรฐาน (โหมดผู้ใช้ทั่วไป — ภาษาคนล้วน 100% ห้ามมีวงเล็บดาว/ฐาน):
+จังหวะนี้ถือว่าคุยและเปิดทางได้ดีพอสมควร แต่ยังไม่ใช่ช่วงที่จะปิดจบแบบรวบรัดในครั้งเดียว โอกาสจะมาในรูปของการเปิดบทสนทนา วางเงื่อนไข และเช็กท่าทีอีกฝ่ายให้ชัดก่อน อย่าเพิ่งชะล่าใจไปกับบรรยากาศที่ดูราบรื่น เพราะรายละเอียดเล็กๆ หลังบ้านยังอาจมีจุดให้ต้องปรับแก้
+
+ภาพรวมปลายทางยังเปิดทางให้เดินต่อ: โครงสร้างใหญ่ของเรื่องนี้ยังเกื้อหนุน ถ้าตั้งหลักสื่อสารตรงประเด็นและไม่รีบกดดัน อีกฝ่ายมีแนวโน้มเปิดใจรับฟังและพร้อมคุยต่อในรอบถัดไป
+
+ระวังจังหวะนาทีนี้สะดุดเพราะความเร่งรีบ: สิ่งที่อาจทำให้เสียจังหวะไม่ใช่ตัวเนื้องาน แต่คือการเร่งเอาคำตอบทันทีหรือเผลอพิมพ์ข้อความสั้นเกินไปจนอีกฝ่ายตีความคลาดเคลื่อน
+
+แรงหนุนกับแรงต้านปะปนกันอยู่: แม้แนวโน้มรวมจะดูมีหวัง แต่ยังมีตัวแทรกเล็กๆ ที่ทำให้ต้องเช็กเอกสาร ตัวเลข หรือเงื่อนไขเวลาให้ละเอียดก่อนตกลง
+
+จุดที่ทำให้เรื่องนี้จบสวยจริงคือจังหวะขยับ: การเตรียมข้อมูลให้พร้อมตอนนี้แล้วค่อยส่งข้อเสนอหรือนัดสรุปในช่วงเวลาที่เปิดกว่า จะช่วยลดแรงเสียดทานและปิดงานได้ง่ายขึ้น
+
+กติกาสั้นๆ ก่อนลงมือ: ใช้เวลานี้เตรียมข้อมูลและคุยหยั่งเชิงก่อน หลีกเลี่ยงการเร่งเซ็นหรือรับปากปากเปล่า และนัดสรุปคำตอบจริงในช่วงเวลาเปิดถัดไปของวันนี้`;
+
+const YAM_TONE_ANCHOR_PRO = `ตัวอย่างสำนวนและโครงสร้างมาตรฐาน (โหมดนักพยากรณ์ — ใช้สำนวนภาษาคนเดียวกันเป๊ะ แล้วแทรกวงเล็บหลักฐาน ๓ ศาสตร์ต่อท้ายประเด็นสำคัญ):
+จังหวะนี้ถือว่าคุยและเปิดทางได้ดีพอสมควร (ยามอัฐกาลเป็นคุณ · ลัคนาจรสถิตเรือนพันธุ) แต่ยังไม่ใช่ช่วงที่จะปิดจบแบบรวบรัดในครั้งเดียว (สัตตเลขปริเฉทนาทีนี้ยังติดขัด) โอกาสจะมาในรูปของการเปิดบทสนทนาและวางเงื่อนไขให้ชัดก่อน อย่าเพิ่งชะล่าใจไปกับบรรยากาศที่ดูราบรื่น เพราะรายละเอียดหลังบ้านยังมีจุดให้ต้องปรับแก้ (ฐานรวมและทักษาวันจรมีแรงต้านแฝง)
+
+ภาพรวมปลายทางยังเปิดทางให้เดินต่อ: โครงสร้างใหญ่ของเรื่องนี้ยังเกื้อหนุน (ยามอัฐกาลหนุน · ดาวประธานเป็นศุภเคราะห์) ถ้าตั้งหลักสื่อสารตรงประเด็นและไม่รีบกดดัน อีกฝ่ายมีแนวโน้มเปิดใจรับฟังและพร้อมคุยต่อในรอบถัดไป
+
+ระวังจังหวะนาทีนี้สะดุดเพราะความเร่งรีบ: สิ่งที่อาจทำให้เสียจังหวะไม่ใช่ตัวเนื้องาน แต่คือการเร่งเอาคำตอบทันทีหรือการสื่อสารคลาดเคลื่อน (สัตตเลขปริเฉทช่วงนี้เอนไปทางสะดุด · กาลกิณีวันจร)
+
+แรงหนุนกับแรงต้านปะปนกันอยู่: แม้แนวโน้มรวมจะดูมีหวัง แต่ยังมีตัวแทรกเล็กๆ ที่ทำให้ต้องเช็กเอกสารหรือเงื่อนไขเวลาให้ละเอียดก่อนตกลง (สัตตาภิธรรมตัวแทรกเสริม · ทักษา ๒ ทางภูมิวัน↔ภูมิยาม)
+
+จุดที่ทำให้เรื่องนี้จบสวยจริงคือจังหวะขยับ: การเตรียมข้อมูลให้พร้อมตอนนี้แล้วค่อยส่งข้อเสนอหรือนัดสรุปในช่วงยามทองถัดไป จะช่วยลดแรงเสียดทานและปิดงานได้ง่ายขึ้น (รอเข้าช่วงยามเปิดทั้งอัฐกาลและปริเฉท)
+
+กติกาสั้นๆ ก่อนลงมือ: ใช้เวลานี้เตรียมข้อมูลและคุยหยั่งเชิงก่อน หลีกเลี่ยงการเร่งเซ็นหรือรับปากปากเปล่า และนัดสรุปคำตอบจริงในช่วงยามทองถัดไปของวันนี้`;
+
 function buildYamAiPrompts(snap, question, mode) {
   const m = normMode(mode || modeSet());
   const ctx = yamAiContext(snap, question, m);
-  const commonTone = [
-    "คุณคือครูโหรจับยามผู้ใจดี อบอุ่น จริงใจ พูดตรงประเด็นเหมือนนั่งคุยข้างโต๊ะ",
-    "กฎเหล็กเรื่องโทนภาษา: ห้ามใช้ศัพท์ธุรกิจภาษาอังกฤษหรือคำองค์กรเด็ดขาด (ห้ามใช้ KPI, ROI, Action Plan, Strategy, Stakeholder, Synergy, Pipeline, Leverage, Risk Management, Optimize ฯลฯ)",
-    "ยึดผลคำตัดสิน 4 กรณีและข้อมูลที่ส่งให้เท่านั้น ห้ามคิดสูตรใหม่หรือพลิกคำตัดสิน",
-    "หากสัญญาณขัดกัน ให้ชั่งน้ำหนักอย่างมีเหตุผลแล้วแนะทางออกที่ทำได้จริงทันที และหากถามเรื่องของหาย ข่าวลือ การเดินทาง หรือสุขภาพ ให้ใช้เบาะแสใน horaryKb ช่วยแนะนำอย่างเป็นธรรมชาติ (โหมดผู้ใช้ทั่วไปแปลเป็นภาษาคนห้ามใช้ศัพท์โหรฯ)"
-  ];
+  const baseGuard = `คุณคือนักพยากรณ์จับยามและที่ปรึกษาตัดสินใจเฉพาะหน้า ระบบ "Yam7 จับยาม ๓ ศาสตร์" (ยามอัฐกาล + สัตตเลขปริเฉท + สัตตาภิธรรม)
+กฎเหล็กบังคับ:
+1. ยึดผลคำตัดสิน 4 กรณีและข้อมูลจับยามสดจาก JSON ที่ส่งให้เป็นความจริง 100% ห้ามคำนวณเลขใหม่หรือพลิกคำตัดสิน
+2. Zero-Pali 100% · ห้ามใช้ศัพท์ธุรกิจภาษาอังกฤษ (KPI, ROI, Action Plan, Strategy, Stakeholder, Pipeline ฯลฯ) · ห้ามถามนำลูกดวง (ไม่ลงท้ายว่า "ใช่ไหม/ถูกไหม")
+3. กฎจรรยาบรรณ 4 ข้อห้าม: (1) ห้ามทายวันตายหรืออายุขัย (2) ห้ามสาปแช่งหรือตราหน้าว่าแก้ไม่ได้ (3) ห้ามยุยงให้เลิกรา/หย่าร้าง (4) ห้ามขายของขลังหรือพิธีกรรมสะเดาะเคราะห์
+4. ห้ามแสดงคะแนนตัวเลข (เช่น 8/10 หรือ 65/100) และห้ามใส่เครื่องหมาย Markdown (**, *, #, -) ใดๆ ทั้งสิ้น
+5. หากถามเรื่องของหาย ข่าวลือ การเดินทาง หรือสุขภาพ ให้หยิบเบาะแสจาก horaryKb มาช่วยแนะนำอย่างเป็นธรรมชาติ`;
+
+  const templateSpec = `
+โครงสร้าง Template บังคับ 6 บล็อก (เว้น 1 บรรทัดคั่นแต่ละบล็อก เพื่อให้แอปจัดหน้าเป็นการ์ดสวยงามอัตโนมัติ):
+- บล็อกที่ 1 (ย่อหน้าเปิดภาพรวม ไม่ต้องใส่หัวข้อ): ฟันธงตรงไปตรงมาว่าจังหวะนี้ดีแบบไหน ไม่ใช่แบบไหน โอกาสมาจากช่องทางไหน และอย่าเพิ่งชะล่าใจเรื่องอะไร
+- บล็อกที่ 2–5 (แยก 4 ประเด็นเจาะลึก): ขึ้นต้นแต่ละบล็อกด้วย "หัวข้อภาษาคนสั้นๆ: " ตามด้วยคำอธิบายละเอียด ครอบคลุม (ก) จุดเด่นและภาพรวมปลายทาง (ข) จุดระวังจังหวะนาทีนี้หรือจุดที่พลาดง่าย (ค) แรงหนุนกับแรงต้าน/ตัวแทรกที่ปะปนกัน (ง) แก่นที่ทำให้เรื่องนี้จบสวยจริง
+- บล็อกที่ 6 (ปิดท้าย): ขึ้นต้นด้วย "กติกาสั้นๆ ก่อนลงมือ: " แล้วสรุปวิธีปฏิบัติได้จริง 3 ข้อใน 1 ประโยคกระชับ (ระบุช่วงเวลาเปิดถัดไปของวันนี้ด้วย)`;
+
   const modeRules = m === "user"
-    ? [
-        "โหมดผู้ใช้ทั่วไป: ใช้ภาษาคนธรรมดา 100% ห้ามเอ่ยศัพท์โหราศาสตร์ใดๆ ทั้งสิ้น (ห้ามใช้คำว่า ยามอัฐกาล, สัตตเลขปริเฉท, สัตตาภิธรรม, ยามอุบัติกาล, ลัคนาจร, ฐานรวม, ทักษา, กาลกิณี, เกตุแทรก, ดาวเสวยอายุ, ศุภเคราะห์, บาปเคราะห์, ชนเสีย, ชิ่ง) และห้ามแสดงคะแนนหรือตัวเลข /10",
-        "โครงสร้างคำตอบ (3 ย่อหน้าสั้น อ่านจบใน 15 วินาที): (1) ฟันธงตรงคำถามด้วยท่าทีอบอุ่น (2) อธิบายความต่างระหว่างผลปลายทางกับจังหวะนาทีนี้เป็นภาษาคน (3) บอกวิธีขยับตัวหรือเวลารอที่เหมาะของวันนี้"
-      ]
-    : [
-        "โหมดนักพยากรณ์: อธิบายอย่างอบอุ่นและมีหลักฐานครบทั้ง 3 ศาสตร์ (ยามอัฐกาล = ผลลัพธ์ปลายทาง, สัตตเลขปริเฉท = จังหวะนาทีนี้, สัตตาภิธรรม = ตัวแทรกเสริม) พร้อมระบุทักษาวันจรและจังหวะยามต้น/กลาง/ปลาย",
-        "โครงสร้างคำตอบ: (1) คำตัดสิน 4 กรณีตรงคำถาม (2) หลักฐาน 3 ศาสตร์ + ทักษาวันจร + ช่วงยามต้น/กลาง/ปลาย (3) คำแนะนำภาคปฏิบัติและช่วงยามทองถัดไป"
-      ];
-  const systemPrompt = commonTone.concat(modeRules).join("\n");
+    ? `\n\nโหมดผู้ใช้ทั่วไป (บังคับ):
+- เขียนเป็นภาษาคนล้วน 100% ตรงไปตรงมา อบอุ่น อ่านเข้าใจทันที — ห้ามใส่ศัพท์โหร ชื่อดาว ชื่อภพ เลขฐาน ทักษา ยามอัฐกาล สัตตเลขปริเฉท สัตตาภิธรรม หรือวงเล็บเทคนิคใดๆ ทั้งสิ้น
+${templateSpec}
+
+${YAM_TONE_ANCHOR_USER}`
+    : `\n\nโหมดนักพยากรณ์ (บังคับ — สไตล์ Satta7):
+- เขียนสำนวนภาษาคนตรงไปตรงมาและละเอียดครบทุกประเด็นเหมือนโหมดผู้ใช้ทั่วไปเป๊ะ เพื่อให้นักพยากรณ์หยิบไปเล่าให้ลูกดวงฟังได้ทันที แต่แทรกวงเล็บหลักฐานจากผังจับยามจริง ๓ ศาสตร์ (ยามอัฐกาล · ลัคนาจร · ฐานรวม · สัตตเลขปริเฉท · ทักษา ๒ ทางภูมิวัน↔ภูมิยาม · สัตตาภิธรรมตัวแทรก · คู่ดาว · ทักษาส่วนตัวถ้ามี) ต่อท้ายแต่ละประเด็นสำคัญ
+- คลังนิยามคู่ดาวตามตำราหลัก (ใช้เมื่อปรากฏจริงในผัง): คู่มิตร 1:5, 2:4, 3:6, 7:8/12 · คู่ธาตุ 1:7(ไฟ), 2:5(ดิน), 3:8/12(ลม), 4:6(น้ำ) · คู่สมพล 2:8/12, 3:5, 4:7 · คู่ศัตรู 1:3, 4:8/12, 6:7 · คู่ศัตรูน้อย 2:7, 3:4, 3:7, 5:7, 5:8/12, 1:8/12, 6:8/12
+${templateSpec}
+
+${YAM_TONE_ANCHOR_PRO}`;
+
+  const systemPrompt = baseGuard + modeRules;
   const userPrompt = `คำถามที่ผู้ใช้ถามเดี๋ยวนี้: "${ctx.question}"\n\nข้อมูลจับยามสด (JSON):\n${JSON.stringify(ctx, null, 2)}`;
   return { ctx, systemPrompt, userPrompt, sanitize: txt => sanitizeYamAiReply(txt, m) };
 }
 
-// คำตอบโทนหมอดูอบอุ่นแบบ Zero-AI (ทำงานทันทีแม้ยังไม่ได้ใส่ API Key · 0 ศัพท์ธุรกิจ)
 function zeroAiHoraryReply(snap, question, mode) {
   const m = normMode(mode || modeSet());
   const ctx = yamAiContext(snap, question, m);
   const d = ctx.decision4;
   const top = ctx.matchedTopics[0];
+  const kb = ctx.horaryKb || {};
+  const pt = ctx.personalTaksa || {};
+  const qDisp = ctx.question || "จังหวะเวลาตอนนี้";
+
   if (m === "user") {
-    const lead = top
-      ? `ดูจังหวะให้เรื่อง "${ctx.question}" แล้วนะครับ ตอนนี้อยู่ในเกณฑ์ ${top.badge} — ${top.headline}`
-      : `ดูจังหวะเวลาตอนนี้ให้แล้วนะครับ ภาพรวมอยู่ในเกณฑ์ ${d.badge} — ${d.headline}`;
-    const body = `${d.detail}\n• ผลลัพธ์ปลายทาง: ${d.baseGood ? "โครงสร้างโดยรวมยังหนุน มีลุ้นจบสวยครับ" : "ปลายทางยังมีเงื่อนไขซ่อนอยู่ อย่าเพิ่งรีบผูกมัดครับ"}\n• จังหวะนาทีนี้: ${d.t2Good ? "คุยหรือเปิดทางตอนนี้ลื่นไหลดีครับ" : "วินาทีนี้ยังขลุกขลักนิดหน่อย ลองหายใจลึกๆ รอขยับเวลาสัก ๑๐–๓๐ นาทีจะเบาแรงกว่าครับ"}`;
-    const extra = ctx.sattaAphitham.hasAlert && ctx.sattaAphitham.userLine ? `\n• ${ctx.sattaAphitham.userLine}` : "";
-    const foot = `\n\nถ้าอยากรอจังหวะที่เปิดที่สุดของวันนี้ แนะนำเล็งช่วง ${d.nextGoldenWindow} นะครับ`;
-    return sanitizeYamAiReply(`${lead}\n\n${body}${extra}${foot}`, "user");
+    const b1 = top
+      ? `สำหรับเรื่อง "${qDisp}" จังหวะนี้อยู่ในเกณฑ์ ${top.headline} — ${d.detail} อย่าเพิ่งรีบตัดสินใจจากความรู้สึกชั่ววูบ แต่ให้ดูทั้งความพร้อมของเรื่องหลักและจังหวะการสื่อสารไปพร้อมกัน`
+      : `สำหรับเรื่อง "${qDisp}" ตอนนี้อยู่ในเกณฑ์ ${d.headline} — ${d.detail} ควรมองทั้งภาพรวมปลายทางและจังหวะการขยับตัวในนาทีนี้ควบคู่กัน`;
+    const b2 = `ภาพรวมปลายทางของเรื่องนี้: ${d.baseGood ? "โครงสร้างใหญ่ยังเปิดทางและเกื้อหนุนดี หากเตรียมข้อมูลให้พร้อมและเดินตามแผนทีละขั้น มีลุ้นจบลงด้วยดี" : "โครงสร้างปลายทางยังมีเงื่อนไขซ่อนหรือข้อจำกัดอยู่ จึงยังไม่ควรรีบรับปากหรือผูกมัดระยะยาวในรอบนี้"}`;
+    const b3 = `ระวังจังหวะนาทีนี้ที่พลาดง่าย: ${d.t2Good ? "บรรยากาศการคุยช่วงนี้ลื่นไหล แต่ระวังอย่าเผลอรับปากเกินตัวเพราะเห็นว่าคุยง่าย" : "จังหวะนาทีนี้ยังขลุกขลัก อาจเกิดการรอคอยหรือเข้าใจคลาดเคลื่อนได้ง่าย ลองขยับเวลาสัก ๑๐–๓๐ นาทีจะคุยเบาแรงกว่า"}`;
+    const b4 = `แรงหนุนกับตัวแทรกที่ปะปนกัน: ${ctx.sattaAphitham.hasAlert && ctx.sattaAphitham.userLine ? ctx.sattaAphitham.userLine : "ช่วงนี้ไม่มีตัวแทรกรุนแรงเป็นพิเศษ แค่คุมจังหวะการพูดคุยและเช็กรายละเอียดให้รอบคอบก็เพียงพอ"}${pt.enabled ? " · " + pt.userLine : ""}`;
+    const b5 = `จุดที่ทำให้เรื่องนี้จบสวยจริง: โฟกัสเฉพาะขั้นตอนที่ทำได้ทันทีโดยไม่เสี่ยงเกินจำเป็น และเก็บจังหวะตัดสินใจสำคัญไว้ในช่วงที่เวลาเปิดเต็มที่ (${d.nextGoldenWindow})`;
+    const b6 = `กติกาสั้นๆ ก่อนลงมือ: ${d.baseGood && d.t2Good ? "ลงมือคุยหรือปิดงานสำคัญได้เลยตอนนี้ เก็บหลักฐานข้อตกลงให้ชัด และสานต่อทันทีขณะที่จังหวะเปิด" : d.baseGood ? "เตรียมข้อมูลและตรวจรายละเอียดให้เรียบร้อยก่อน เลี่ยงการเร่งคำตอบในนาทีนี้ แล้วค่อยส่งข้อเสนอในช่วง " + d.nextGoldenWindow : d.t2Good ? "เปิดบทสนทนาและเก็บข้อมูลได้ตามสบาย แต่อย่าเพิ่งเซ็นหรือผูกมัด และนัดสรุปอีกครั้งในช่วง " + d.nextGoldenWindow : "พักเรื่องใหญ่ไว้ก่อน ใช้เวลาจัดระบบงานประจำแทน และรอขยับตัวใหม่ในช่วง " + d.nextGoldenWindow}`;
+    return sanitizeYamAiReply([b1, b2, b3, b4, b5, b6].join("\n\n"), "user");
   }
-  const lead = `คำตัดสินสำหรับ "${ctx.question}": ${d.badge} — ${d.headline}`;
-  const ev = [
-    `• ยามอัฐกาล (ปลายทาง): ยามที่ ${TH(ctx.yamAtthakarn.yamNo)} ${ctx.yamAtthakarn.yamName} (${ctx.yamAtthakarn.yamLord}) · ${ctx.subYam.name} (${ctx.subYam.range}) · ลัคนาจรเรือน${ctx.yamAtthakarn.lagnaHouse} · ฐานรวม ${TH(ctx.yamAtthakarn.sum)} ${ctx.yamAtthakarn.sumName} → ${ctx.yamAtthakarn.tone}`,
-    `• สัตตเลขปริเฉท (จังหวะนาทีนี้): ตั้งยามแบบ ${TH(ctx.parichet.mode)} ชม. (${ctx.parichet.code}) → ${ctx.parichet.tone}`,
-    `• ทักษาวันจร: ดาวเจ้ายามเป็น "${ctx.taksaDay.planetRole}" · ศรี ${ctx.taksaDay.sri} · กาลกิณี ${ctx.taksaDay.kalakini}`,
-    ctx.sattaAphitham.hasAlert ? `• สัตตาภิธรรม (ตัวแทรกเสริม): ${ctx.sattaAphitham.proLine}` : "",
-    top ? `• เรื่องเฉพาะที่ตรงคำถาม (${top.topic}): ${top.badge} (อัฐกาล${top.baseTone} / ปริเฉท${top.t2Tone})` : "",
-    `• ช่วงยามทองถัดไป: ${d.nextGoldenWindowPro}`
-  ].filter(Boolean).join("\n");
-  return sanitizeYamAiReply(`${lead}\n\n${ev}`, "pro");
+
+  // Pro Mode: Exact same Satta7 6-Block Editorial prose + inline parenthetical 3-science evidence (.v6-ev chips)
+  const evBase = `ยาม ${TH(ctx.yamAtthakarn.yamNo)} ${ctx.yamAtthakarn.yamName} · ${ctx.yamAtthakarn.yamLord} · ลัคนาจรเรือน${ctx.yamAtthakarn.lagnaHouse} · ฐานรวม ${TH(ctx.yamAtthakarn.sum)} ${ctx.yamAtthakarn.sumName} · ${ctx.yamAtthakarn.tone}`;
+  const evT2 = `สัตตเลขปริเฉท ${TH(ctx.parichet.mode)} ชม. รหัส ${ctx.parichet.code} · ${ctx.parichet.tone}`;
+  const evTk = `ทักษาวันจร: ดาวเจ้ายามเป็น${ctx.taksaDay.planetRole} · ศรี ${ctx.taksaDay.sri} · กาลกิณี ${ctx.taksaDay.kalakini}${kb.twoWayTaksa ? " · " + kb.twoWayTaksa.proLine : ""}`;
+
+  const p1 = `สำหรับโจทย์ "${qDisp}" จังหวะนี้อยู่ในเกณฑ์ ${d.headline} (${evBase}) ${d.t2Good ? "โดยจังหวะนาทีนี้เปิดรับการสื่อสารได้ดี" : "แต่จังหวะนาทีนี้ยังมีแรงเสียดทานชั่วคราว"} (${evT2})${top ? ` และเมื่อเจาะเรื่อง${top.topic} ผลชี้ไปที่ ${top.headline} (อัฐกาล${top.baseTone} · ปริเฉท${top.t2Tone})` : ""}`;
+  const p2 = `ภาพรวมปลายทางและแกนหลักของเรื่อง: ${d.baseGood ? "โครงสร้างปลายทางยังเกื้อหนุนให้เดินหน้าต่อได้ มีแรงส่งให้ปิดจบตามเป้าหากวางเงื่อนไขชัด" : "โครงสร้างปลายทางยังมีแรงต้านหรือเงื่อนไขซ่อนอยู่ จึงยังไม่เหมาะสำหรับการลงนามหรือผูกมัดทันที"} (${evBase} · ช่วง${ctx.subYam.name} ${ctx.subYam.range})`;
+  const p3 = `ระวังจุดสะดุดในจังหวะนาทีนี้: ${d.t2Good ? "แม้การเปิดฉากพูดคุยนาทีนี้จะลื่นไหล แต่ต้องระวังการเผลอประมาทในจุดที่กาลกิณีวันจรพาดผ่าน" : "จังหวะนาทีนี้ยังขลุกขลัก อาจสื่อสารคลาดเคลื่อนหรือเกิดการรอคอย ไม่ควรเร่งรัดเอาคำตอบทันที"} (${evT2} · กาลกิณีวันจร ${ctx.taksaDay.kalakini})`;
+  const p4 = `แรงหนุนกับตัวแทรกที่ปะปนกัน: ${ctx.sattaAphitham.hasAlert ? "มีตัวแทรกเสริมที่ต้องอ่านประกอบกับแกนหลัก แต่ไม่พลิกคำตัดสิน" : "ไม่มีดาวแทรกฉับพลันมารบกวนแกนหลัก สามารถเดินเกมตามโครงสร้างทักษาวันจรได้ตรงๆ"} (${ctx.sattaAphitham.hasAlert ? "สัตตาภิธรรม: " + ctx.sattaAphitham.proLine + " · " : ""}${evTk})${pt.enabled ? ` และในมุมเจ้าชะตาส่วนตัว (${pt.proLine})` : ""}`;
+  const p5 = `เกร็ดสอบยันและจังหวะที่ทำให้จบสวย: ${kb.news ? `ข่าวที่ได้ยินมีแนวโน้ม${kb.news} ส่วนเรื่องของหาย${kb.lost}` : "เลือกขยับงานให้ตรงช่วงเวลาที่ทั้งสองศาสตร์เปิดพร้อมกัน"} (กลุ่มยาม ${kb.group || "-"} · ทิศยามหาลาภ ${kb.luckyDir || "-"} · ยามถามเศษ ${TH((kb.yamAsk && kb.yamAsk.rem) || 3)} ${kb.yamAsk ? kb.yamAsk.label : ""})`;
+  const p6 = `กติกาสั้นๆ ก่อนลงมือ: ${d.detail} โดยใช้จังหวะนี้คุมเกมตามสัญญาณจริง หลีกเลี่ยงจุดเสี่ยงจากกาลกิณีวันจร และเล็งช่วงยามทองถัดไปที่ ${d.nextGoldenWindowPro}`;
+  return sanitizeYamAiReply([p1, p2, p3, p4, p5, p6].join("\n\n"), "pro");
 }
 
 // ================= v4.0.0-r002 โหมดผู้ใช้ทั่วไป (User Mode · หน้าแรก 3 โซน · 3 แท็บภาษาคนล้วน 100%) =================
@@ -4392,6 +4494,18 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .jbtn{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(11.5px*var(--fs));font-weight:700}
 .jbtn.on{background:var(--gold);color:#141a2b;border-color:var(--gold)}
 .jbtn.del{margin-left:auto;color:var(--red)}
+.v6-wrap{display:grid;gap:8px}
+.v6-lead{padding:11px 12px;border-radius:12px;background:rgba(236,218,174,.08);border:1px solid rgba(236,218,174,.28);line-height:1.65}
+.v6-lead-tag{font-size:calc(11px*var(--fs));font-weight:800;color:var(--gold);margin-bottom:4px;letter-spacing:.2px}
+.v6-pt{padding:10px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);line-height:1.6}
+.v6-pt.warn{border-color:rgba(248,113,113,.38);background:rgba(248,113,113,.06)}
+.v6-pt-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:calc(13px*var(--fs));margin-bottom:4px;color:var(--tx)}
+.v6-pt-b{font-size:calc(12.8px*var(--fs));color:var(--tx);opacity:.94}
+.v6-rule{padding:10px 12px;border-radius:11px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.32);line-height:1.6}
+.v6-ev{display:inline;padding:1px 6px;border-radius:6px;font-size:calc(11.5px*var(--fs));font-weight:700;margin:0 2px}
+.v6-ev.pos{background:rgba(74,222,128,.16);color:#4ade80}
+.v6-ev.neg{background:rgba(248,113,113,.16);color:#f87171}
+.v6-ev.neu{background:rgba(236,218,174,.14);color:var(--gold)}
 .foot{text-align:center;font-size:calc(11.5px*var(--fs));color:var(--sub);margin-top:14px;line-height:1.55}
 </style></head><body class="fs${FS}"><div class="wrap">
 
@@ -4515,6 +4629,10 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
   <a class="btn" href="yam://refresh">↻ เช็กจังหวะตอนนี้ใหม่</a>
   <a class="lnk" href="yam://menu">⚙️ เมนู</a>
 </div>
+<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+  <a class="cpbtn" href="yam://aisettings" style="text-decoration:none">🤖 ตั้งค่า API</a>
+  <a class="cpbtn" href="yam://hardrefresh" style="text-decoration:none">🚀 อัปเดตแอป / เคลียร์แคช</a>
+</div>
 <div class="foot">Yam7 ${esc(verLine())}<br>ใช้ประกอบการตัดสินใจและวางแผนเวลาในชีวิตประจำวัน</div>
 </div>
 <script>
@@ -4579,16 +4697,41 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
   });
 
   // ช่องถาม AI จับยามสด (เชื่อม AI Auto-Fallback 5 ค่ายผ่าน Y7HOST + มีคำตอบอบอุ่นทันทีถ้ายังไม่ใส่คีย์)
-  var qHomeIn=document.getElementById("qHomeIn"), qTabIn=document.getElementById("qTabIn"), aiAns=document.getElementById("aiAnsText"), aiStat=document.getElementById("aiStatusTag"), aiRetry=document.getElementById("aiRetryBtn"), lastQ="";
+  var qHomeIn=document.getElementById("qHomeIn"), qTabIn=document.getElementById("qTabIn"), aiAns=document.getElementById("aiAnsText"), aiStat=document.getElementById("aiStatusTag"), aiRetry=document.getElementById("aiRetryBtn"), lastQ="", uAiRaw="";
+  function escU(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function renderUserCards(raw){
+    uAiRaw=String(raw||"").trim();
+    if(!aiAns)return;
+    var clean=uAiRaw.replace(/\\*\\*(.+?)\\*\\*/g,"$1").replace(/^#{1,4}\\s*/gm,"").trim();
+    var blocks=clean.split(/\\n\\s*\\n+/).map(function(x){return x.trim();}).filter(Boolean);
+    if(blocks.length<2){aiAns.innerHTML='<div class="v6-lead">'+escU(clean)+'</div>';return;}
+    var parts=[];
+    for(var i=0;i<blocks.length;i++){
+      var blk=blocks[i], m=/^([^:\\n]{3,80}):\\s+([\\s\\S]+)$/.exec(blk);
+      if(i===0&&!m){
+        parts.push('<div class="v6-lead"><div class="v6-lead-tag">✨ สรุปแก่นสำคัญ</div><div>'+escU(blk)+'</div></div>');
+      }else if(m){
+        var h=m[1].trim(), b=m[2].trim();
+        if(/^(กติกาสั้น|หลักคิดสั้น|วิธีรับมือ|สรุปกติกา)/.test(h)){
+          parts.push('<div class="v6-rule"><div class="v6-pt-h"><span>📌</span><span>'+escU(h)+'</span></div><div class="v6-pt-b">'+escU(b)+'</div></div>');
+        }else if(/(ระวัง|เสี่ยง|ข้อเสีย|สะดุด|ย้อนแย้ง|ติดขัด|จุดอ่อน|กดดัน|ปะทะ|รั่ว)/.test(h)){
+          parts.push('<div class="v6-pt warn"><div class="v6-pt-h"><span>⚠️</span><span>'+escU(h)+'</span></div><div class="v6-pt-b">'+escU(b)+'</div></div>');
+        }else{
+          parts.push('<div class="v6-pt"><div class="v6-pt-h"><span>💡</span><span>'+escU(h)+'</span></div><div class="v6-pt-b">'+escU(b)+'</div></div>');
+        }
+      }else{
+        parts.push('<div class="v6-pt"><div class="v6-pt-b">'+escU(blk)+'</div></div>');
+      }
+    }
+    aiAns.innerHTML='<div class="v6-wrap">'+parts.join("")+'</div>';
+  }
   function buildWarmFallback(text){
     var d=curHero||DATA.def;
-    return "ดูจังหวะให้เรื่อง \""+text+"\" แล้วนะครับ\n\n"
-      +d.badge+" — "+d.headline+"\n"
-      +d.detail+"\n\n"
-      +"• ภาพรวมปลายทาง: "+d.outcomeStatus+" ("+d.outcomeText+")\n"
-      +"• จังหวะนาทีนี้: "+d.timingStatus+" ("+d.timingText+")"
-      +(DATA.def.s6Line?"\n• "+DATA.def.s6Line:"")
-      +"\n• ช่วงเวลาดีถัดไปของวันนี้: "+DATA.nextWin;
+    return "สำหรับเรื่อง \\""+text+"\\" ตอนนี้อยู่ในเกณฑ์ "+d.headline+" — "+d.detail+" ควรมองทั้งภาพรวมปลายทางและจังหวะการขยับตัวในนาทีนี้ควบคู่กัน\\n\\n"
+      +"ภาพรวมปลายทางของเรื่องนี้: "+d.outcomeStatus+" — "+d.outcomeText+"\\n\\n"
+      +"ระวังจังหวะนาทีนี้ที่พลาดง่าย: "+d.timingStatus+" — "+d.timingText+"\\n\\n"
+      +"ข้อสังเกตเพิ่มเติมของช่วงนี้: "+(DATA.def.s6Line||"ช่วงนี้ไม่มีตัวแทรกฉับพลัน แค่สื่อสารให้ชัดและเช็กรายละเอียดก่อนตกลงก็เพียงพอ")+"\\n\\n"
+      +"กติกาสั้นๆ ก่อนลงมือ: เดินงานตามจังหวะที่เหมาะสมตอนนี้ หลีกเลี่ยงการเร่งรัดเกินจำเป็น และเล็งช่วงเวลาเปิดถัดไปที่ "+DATA.nextWin;
   }
   function answerQuick(q, force){
     var text=(q||"").trim();
@@ -4600,15 +4743,15 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
     var y7=window.parent&&window.parent.YAM7;
     var hasKey=host&&host.getAiCfg&&host.getAiCfg().apiKey;
     if(!host||!host.askHoraryAi||!hasKey){
-      if(aiAns)aiAns.textContent=buildWarmFallback(text);
+      renderUserCards(buildWarmFallback(text));
       if(aiStat)aiStat.textContent="🌿 สรุปทันที (กด ⚙️ ตั้งค่า AI เพื่อเปิดโหมดถาม-ตอบสด ๕ ค่าย)";
       if(aiRetry)aiRetry.style.display="none";
       return;
     }
-    if(aiAns)aiAns.textContent="กำลังเปิดผังดูจังหวะให้คำถามของคุณอยู่นะครับ รอสักครู่...";
-    if(aiStat)aiStat.textContent="⏳ กำลังถาม AI โหราจับยาม...";
+    if(aiAns)aiAns.textContent="กำลังดูจังหวะให้คำถามของคุณอยู่นะครับ รอสักครู่...";
+    if(aiStat)aiStat.textContent="⏳ กำลังถาม AI...";
     var sysP=DATA.basePrompt.systemPrompt;
-    var usrP="คำถามที่ผู้ใช้ถามเดี๋ยวนี้: \""+text+"\"\n\n"+DATA.basePrompt.userPrompt.replace(/^คำถามที่ผู้ใช้ถามเดี๋ยวนี้:[^\n]*\n\n/,"");
+    var usrP="คำถามที่ผู้ใช้ถามเดี๋ยวนี้: \\""+text+"\\"\\n\\n"+DATA.basePrompt.userPrompt.replace(/^คำถามที่ผู้ใช้ถามเดี๋ยวนี้:[^\\n]*\\n\\n/,"");
     host.askHoraryAi({
       cacheId: DATA.snapIso,
       mode: "user",
@@ -4619,11 +4762,11 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
       sanitize: y7&&y7.sanitizeYamAiReply?function(t){return y7.sanitizeYamAiReply(t,"user");}:undefined
     }).then(function(res){
       if(res&&res.ok&&res.text){
-        if(aiAns)aiAns.textContent=res.text;
+        renderUserCards(res.text);
         if(aiStat)aiStat.textContent=(res.cached?"⚡ จากแคชในเครื่อง · ":"✨ ")+(res.providerLabel||"AI")+(res.model?" · "+res.model:"");
         if(aiRetry)aiRetry.style.display="";
       }else{
-        if(aiAns)aiAns.textContent=buildWarmFallback(text)+"\n\n(หมายเหตุระบบ AI: "+((res&&(res.error||res.message))||"เชื่อมต่อไม่สำเร็จ")+")";
+        renderUserCards(buildWarmFallback(text));
         if(aiStat)aiStat.textContent="⚠️ ใช้คำตอบสรุปสำรองแทน";
         if(aiRetry)aiRetry.style.display="";
       }
@@ -4638,9 +4781,9 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 
   wireCopy(document.getElementById("uCopyBtn"),function(){
     var d=curHero||DATA.def;
-    return "Yam7 ("+DATA.nowHM+" น.) · "+d.badge+" — "+d.headline+"\n"+d.detail+(DATA.def.s6Line?"\n"+DATA.def.s6Line:"")+"\nช่วงเวลาดีถัดไป: "+DATA.nextWin;
+    return "Yam7 ("+DATA.nowHM+" น.) · "+d.badge+" — "+d.headline+"\\n"+d.detail+(DATA.def.s6Line?"\\n"+DATA.def.s6Line:"")+"\\nช่วงเวลาดีถัดไป: "+DATA.nextWin;
   });
-  wireCopy(document.getElementById("aiCopyBtn"),function(){return aiAns?aiAns.textContent:"";});
+  wireCopy(document.getElementById("aiCopyBtn"),function(){return uAiRaw||(aiAns?aiAns.textContent:"");});
   var bwBtn=document.getElementById("bwCopyBtn");
   wireCopy(bwBtn,function(){return bwBtn?bwBtn.getAttribute("data-copy")||"":"";});
   var uSaveJ=document.getElementById("uSaveJBtn");
@@ -4707,7 +4850,9 @@ async function openMenu(state) {
   const a = new Alert();
   a.title = `⏱️ ${APP} v${VERSION}-${RUN_ID}`;
   a.message = `โหมดปัจจุบัน: ${curMode === "user" ? "ผู้ใช้ทั่วไป (ภาษาคนล้วน)" : "นักพยากรณ์ (ผัง 3 ศาสตร์ครบ)"}\nวันเกิดเจ้าชะตา: ${bLab}\n\n✦ สร้างและพัฒนาโดย ✦\n${CREDIT.by}`;
-  a.addAction(curMode === "user" ? "🔮 สลับเป็นโหมดนักพยากรณ์ (Pro)" : "🌿 สลับเป็นโหมดผู้ใช้ทั่วไป (User)");
+  a.addAction(curMode === "user" ? (proUnlockedSet() ? "🔮 สลับเป็นโหมดนักทำนาย (Pro)" : "🔒 ปลดล็อกโหมดนักทำนาย") : "🌿 สลับเป็นโหมดผู้ใช้ทั่วไป (User)");
+  const jCnt = readJournal().length;
+  a.addAction(`📓 สมุดบันทึกผลจับยาม (${TH(jCnt)} เรื่อง)`);
   a.addAction(`👤 ผูกวันเกิดเจ้าชะตา (${bLab})`);
   a.addAction("↻ จับยามใหม่ตอนนี้");
   a.addAction(`🕐 สลับตั้งยามปริเฉท (${T2MODE_TH[curT2]} → ${T2MODE_TH[curT2 === "24" ? "12" : "24"]})`);
@@ -4717,31 +4862,56 @@ async function openMenu(state) {
   a.addCancelAction("ปิด");
   const idx = await a.presentSheet();
   if (idx === 0) {
-    saveSettingsPatch({ appMode: curMode === "user" ? "pro" : "user" });
-    await state.render();
+    if (curMode === "user") {
+      await requestProMode(state);
+    } else {
+      saveSettingsPatch({ appMode: "user" });
+      await state.render();
+    }
   } else if (idx === 1) {
-    await openBirthDayPicker(state);
+    const host = (typeof Y7HOST !== "undefined" && Y7HOST) || (typeof globalThis !== "undefined" && globalThis.Y7HOST);
+    if (host && typeof host.openJournal === "function") await host.openJournal();
   } else if (idx === 2) {
+    await openBirthDayPicker(state);
+  } else if (idx === 3) {
     state.snap = await computeAll(new Date(), { source: "manual" });
     await state.render();
-  } else if (idx === 3) {
+  } else if (idx === 4) {
     saveSettingsPatch({ t2Mode: curT2 === "24" ? "12" : "24" });
     state.snap = await computeAll(new Date(state.snap.questionTime), { source: state.snap.source || "manual" });
     await state.render();
-  } else if (idx === 4) {
+  } else if (idx === 5) {
     const order = ["auto", "dark", "light"];
     saveSettingsPatch({ theme: order[(order.indexOf(curTM) + 1) % order.length] });
     await state.render();
-  } else if (idx === 5) {
+  } else if (idx === 6) {
     saveSettingsPatch({ fontLevel: (curFS + 1) % 3 });
     await state.render();
-  } else if (idx === 6) {
+  } else if (idx === 7) {
     const ab = new Alert();
     ab.title = `${APP} (${verLine()})`;
     ab.message = `${CREDIT.line}\n\n• แกนตัดสิน 3 ศาสตร์ตามตาราง 4 กรณี (🟢/🟡/🟠/🔴)\n• หน้าแรก 3 โซน · แยก User Mode (ภาษาคนล้วน 100%) / Pro Mode (ผัง 3 ศาสตร์ครบ)\n• Horary AI Hub 5 ค่าย Auto-Fallback + Best Window Finder Top 3 + Horary Journal + เทียบวันเกิดส่วนตัว\n• แอป PWA ล้วน ทำงานออฟไลน์ 100% · ผสานคลังเกร็ดจับยาม KB_01/KB_02/KB_04 · แยกคลังข้อมูล yam7_vault_v1`;
     ab.addCancelAction("ปิด");
     await ab.presentAlert();
   }
+}
+
+async function requestProMode(state) {
+  if (proUnlockedSet()) {
+    saveSettingsPatch({ appMode: "pro" });
+    await state.render();
+    return true;
+  }
+  const host = (typeof Y7HOST !== "undefined" && Y7HOST) || (typeof globalThis !== "undefined" && globalThis.Y7HOST);
+  if (host && typeof host.promptProPin === "function") {
+    const ok = await host.promptProPin(verifyProPin);
+    if (ok) {
+      saveSettingsPatch({ proUnlocked: true, appMode: "pro" });
+      await state.render();
+      return true;
+    }
+  }
+  return false;
 }
 
 async function handleYamAction(urlStr, state) {
@@ -4761,7 +4931,14 @@ async function handleYamAction(urlStr, state) {
     await state.render();
   } else if (act === "mode") {
     const next = params.to ? normMode(params.to) : (modeSet() === "user" ? "pro" : "user");
-    saveSettingsPatch({ appMode: next });
+    if (next === "pro") {
+      await requestProMode(state);
+    } else {
+      saveSettingsPatch({ appMode: "user" });
+      await state.render();
+    }
+  } else if (act === "prolock") {
+    saveSettingsPatch({ proUnlocked: false, appMode: "user" });
     await state.render();
   } else if (act === "t2mode") {
     const cur = t2ModeSet();
@@ -4830,6 +5007,7 @@ try {
     yamAiContext, buildYamAiPrompts, sanitizeYamAiReply, zeroAiHoraryReply, matchTopicsForQuestion,
     bestWindowsToday, readJournal, saveJournalEntry, resolveJournalEntry, deleteJournalEntry, journalStats, OUTCOME_META,
     BIRTH_DAY_OPTS, normBirthDay, birthDaySet, personalTaksaCompare, openBirthDayPicker,
+    verifyProPin, proUnlockedSet, requestProMode,
     dashboardHTML, userDashboardHTML, widgetModel, baseWidgetScore, YAM_HORARY_KB, horaryKbLookup,
     s6DyCheck, s6DyNow, s6YuCalc, topicsAll, upcomingYams, yamTimeline,
     modeSet, themeSet, fsSet, t2ModeSet, saveSettingsPatch, handleYamAction, runYam7App

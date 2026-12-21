@@ -1,4 +1,4 @@
-// Yam7 Pure PWA host (v4.1.0-pwa) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
+// Yam7 Pure PWA host (V5.6.2-r4) · รัน yam7.js บนเบราว์เซอร์และ PWA ออฟไลน์ 100% แยกคลัง yam7_vault_v1 ขาดจาก Satta7
 // รอบ 3: ยกระบบ AI Auto-Fallback 5 ค่าย (Groq/OpenAI/Gemini/Claude/Custom) + ตั้งค่า API Key + copySafe + Guardrails จาก Satta7
 // แยกพื้นที่เก็บข้อมูลขาดจาก Satta7 100%: localStorage prefix y7fs:/y7dir: · IndexedDB Vault ชื่อ yam7_vault_v1 · Cache prefix yam7-
 (function (G) {
@@ -293,8 +293,8 @@
     }
 
     const HOST_MENU = [];
-    if (A.openAiSettings) HOST_MENU.push({ label: "🤖 ตั้งค่า AI API (5 ค่าย)", run: () => A.openAiSettings() });
-    if (A.refresh) HOST_MENU.push({ label: "🔄 อัปเดตแอป (ล้างแคช yam7)", run: () => A.refresh() });
+    if (A.openAiSettings) HOST_MENU.push({ label: "🤖 ตั้งค่า API / AI (5 ค่าย)", run: () => A.openAiSettings() });
+    if (A.refresh) HOST_MENU.push({ label: "🚀 อัปเดตแอป & เคลียร์แคช (API/ดวงไม่หาย)", run: () => A.refresh() });
 
     class Alert {
       constructor() { this.title = ""; this.message = ""; this._a = []; this._c = null; }
@@ -347,6 +347,14 @@
         A.openAiSettings();
         return false;
       }
+      if (url === "yam://hardrefresh" && A.refresh) {
+        A.refresh();
+        return false;
+      }
+      if (url === "yam://journal" && A.openJournal) {
+        A.openJournal();
+        return false;
+      }
       if (CUR && typeof CUR.shouldAllowRequest === "function") {
         return CUR.shouldAllowRequest({ url });
       }
@@ -358,6 +366,9 @@
       nav, waitNext, html: () => HTML, copySafe,
       getAiCfg, setAiCfg, clearAiCfg, askHoraryAi,
       openAiSettings: () => (A.openAiSettings ? A.openAiSettings() : Promise.resolve(false)),
+      promptProPin: verifyFn => (A.promptProPin ? A.promptProPin(verifyFn) : Promise.resolve(false)),
+      refreshApp: () => (A.refresh ? A.refresh() : Promise.resolve()),
+      openJournal: () => (A.openJournal ? A.openJournal() : Promise.resolve()),
       globals: { FileManager, WebView, Alert, Script, Timer, ShareSheet, Calendar, CalendarEvent, config, args, Pasteboard }
     };
   }
@@ -459,9 +470,10 @@
 
       const sel = el("select", { className: "db", style: "margin-bottom:8px;" });
       Object.keys(AI_PROVIDERS).forEach(k => {
-        const opt = el("option", { value: k, selected: cur.provider === k }, [AI_PROVIDERS[k].label]);
+        const opt = el("option", { value: k }, [AI_PROVIDERS[k].label]);
         sel.appendChild(opt);
       });
+      sel.value = cur.provider || "groq";
       const inKey = el("input", { type: "password", className: "db", placeholder: "วาง API Key ที่นี่...", value: cur.apiKey || "" });
       const inMod = el("input", { type: "text", className: "db", placeholder: "ชื่อ Model (เว้นว่างเพื่อใช้ค่าแนะนำ + Auto-Fallback)", value: cur.model || "" });
       const inUrl = el("input", { type: "text", className: "db", placeholder: "Custom Endpoint URL (เฉพาะโหมด Custom)", value: cur.customUrl || "", style: cur.provider === "custom" ? "" : "display:none" });
@@ -478,6 +490,92 @@
       [sel, inKey, inMod, inUrl, btnSave, btnClr, btnX].forEach(n => box.appendChild(n));
       wrap.addEventListener("click", e => { if (e.target === wrap) done(false); });
       closeDlg = () => done(false);
+      D.body.appendChild(wrap);
+    });
+  }
+
+  function openProPinDialog(verifyFn) {
+    return new Promise(res => {
+      const box = el("div", { className: "dlg" }), wrap = el("div", { className: "dlgw" }, [box]);
+      const done = ok => { wrap.remove(); closeDlg = null; res(!!ok); };
+      box.appendChild(el("div", { className: "dt" }, ["🔒 ปลดล็อกโหมดนักทำนาย"]));
+      box.appendChild(el("div", { className: "dm" }, ["กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานโหมดนักทำนาย"]));
+      const inPin = el("input", { type: "password", inputMode: "numeric", autocomplete: "off", className: "db", placeholder: "ใส่รหัสผ่าน..." });
+      const errEl = el("div", { className: "dm", style: "color:#f87171;margin-top:8px;margin-bottom:4px;display:none;" }, ["รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่"]);
+      const submit = () => {
+        if (typeof verifyFn === "function" && verifyFn(inPin.value)) {
+          done(true);
+        } else {
+          errEl.style.display = "";
+          inPin.value = "";
+          try { inPin.focus(); } catch (e) {}
+        }
+      };
+      inPin.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+      const btnGo = el("button", { className: "db", style: "background:#ecdaae;color:#141a2b;text-align:center;", onclick: submit }, ["🔓 ปลดล็อก"]);
+      const btnX = el("button", { className: "db dc", onclick: () => done(false) }, ["ยกเลิก"]);
+      [inPin, errEl, btnGo, btnX].forEach(n => box.appendChild(n));
+      wrap.addEventListener("click", e => { if (e.target === wrap) done(false); });
+      closeDlg = () => done(false);
+      D.body.appendChild(wrap);
+      setTimeout(() => { try { inPin.focus(); } catch (e) {} }, 60);
+    });
+  }
+
+  function openJournalModal() {
+    return new Promise(res => {
+      const wrap = el("div", { className: "dlgw" });
+      const box = el("div", { className: "dlg" });
+      wrap.appendChild(box);
+      const done = () => { wrap.remove(); closeDlg = null; res(); };
+      const draw = () => {
+        box.innerHTML = "";
+        const y7 = G.YAM7 || {};
+        const list = y7.readJournal ? y7.readJournal() : [];
+        const st = y7.journalStats ? y7.journalStats(list) : { total: 0, resolved: 0, hit: 0, partial: 0, miss: 0, hitRatePct: 0 };
+        const omMap = y7.OUTCOME_META || { pending: { ic: "⏳", label: "รอเฉลย" }, hit: { ic: "✅", label: "ตรง" }, partial: { ic: "〰️", label: "ใกล้เคียง" }, miss: { ic: "❌", label: "ไม่ตรง" } };
+        box.appendChild(el("div", { className: "dt" }, ["📓 สมุดบันทึกผลจับยาม"]));
+        box.appendChild(el("div", { className: "dm" }, [
+          st.total
+            ? `ทั้งหมด ${st.total} เรื่อง · เฉลยแล้ว ${st.resolved} (ตรง ${st.hit} · ใกล้เคียง ${st.partial} · ไม่ตรง ${st.miss}${st.resolved ? ` · แม่นยำ ${st.hitRatePct}%` : ""})`
+            : "ยังไม่มีรายการบันทึก กดปุ่มด้านล่างเพื่อบันทึกผังจับยามตอนนี้ลง yam7_vault_v1"
+        ]));
+        box.appendChild(el("button", {
+          className: "db",
+          style: "background:#ecdaae;color:#141a2b;text-align:center;margin-bottom:10px;",
+          onclick: () => { H.nav("yam://jadd?q=" + encodeURIComponent("บันทึกผังจับยาม")); setTimeout(draw, 120); }
+        }, ["➕ บันทึกผังจับยามตอนนี้"]));
+
+        if (list.length) {
+          list.slice(0, 20).forEach(e => {
+            const om = omMap[e.outcome] || omMap.pending;
+            const cs = e.chartSnapshot || {};
+            const card = el("div", { style: "padding:10px 11px;border-radius:12px;background:#0f172a;border:1px solid rgba(165,190,235,.16);margin-bottom:8px;" });
+            card.appendChild(el("div", { style: "font-weight:700;font-size:13.5px;color:#edf1fa;margin-bottom:3px;" }, [`${e.question} (${e.dateThai} ${e.hm})`]));
+            card.appendChild(el("div", { style: "font-size:12px;color:#9eb0d0;margin-bottom:7px;line-height:1.45;" }, [
+              `${(e.decision && e.decision.badge) || ""} · ยาม ${cs.yamNo || "-"} ${cs.yamLord || ""} (${cs.subName || ""}) · ลัคนา${cs.lagnaHouse || ""} · ${om.ic} ${om.label}`
+            ]));
+            const row = el("div", { style: "display:flex;gap:5px;flex-wrap:wrap;" });
+            [["hit", "✅ ตรง"], ["partial", "〰️ ใกล้เคียง"], ["miss", "❌ ไม่ตรง"]].forEach(([code, lbl]) => {
+              const on = e.outcome === code;
+              row.appendChild(el("button", {
+                style: `border:0;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:${on ? "#ecdaae" : "#212e4d"};color:${on ? "#141a2b" : "#edf1fa"};`,
+                onclick: () => { if (y7.resolveJournalEntry) { y7.resolveJournalEntry(e.id, code); vaultBackup(); draw(); } }
+              }, [lbl]));
+            });
+            row.appendChild(el("button", {
+              style: "border:0;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:#2a1b24;color:#f87171;margin-left:auto;",
+              onclick: () => { if (y7.deleteJournalEntry) { y7.deleteJournalEntry(e.id); vaultBackup(); draw(); } }
+            }, ["🗑️ ลบ"]));
+            card.appendChild(row);
+            box.appendChild(card);
+          });
+        }
+        box.appendChild(el("button", { className: "db dc", onclick: done }, ["ปิด"]));
+      };
+      draw();
+      wrap.addEventListener("click", e => { if (e.target === wrap) done(); });
+      closeDlg = done;
       D.body.appendChild(wrap);
     });
   }
@@ -547,6 +645,8 @@
   const H = createHost({
     store, render, evalPage, dialog, share,
     openAiSettings,
+    promptProPin: openProPinDialog,
+    openJournal: openJournalModal,
     refresh: refreshApp,
     onWrite: () => { vaultBackup(); }
   });
