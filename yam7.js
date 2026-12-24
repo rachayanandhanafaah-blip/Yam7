@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r17";
+const RUN_ID = "r18";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T22:55:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T12:25:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3327,6 +3327,8 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* ===== V5.6.2-r13 Satta7 Unified Typography (7-Tier) + Content Blocking + Satta7 9-Base Table ===== */
 
+.mbar{flex:none}.mbar a{white-space:nowrap;padding:6px 10px}
+.brand{min-width:0;font-size:calc(16.5px*var(--fs))}
 /* ===== V5.6.2-r14 Flat 1-Layer Card Hierarchy (Zero nested 3-layer frames) ===== */
 #sumc.d4-green{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--good) 11%,var(--card)),var(--card) 58%)}
 #sumc.d4-yellow{border-color:color-mix(in srgb,var(--mid) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--mid) 11%,var(--card)),var(--card) 58%)}
@@ -3595,7 +3597,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .bw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .bw-row{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:var(--tile);border:1px solid var(--line);margin-bottom:7px}
 .bw-row:last-child{margin-bottom:0}
-.bw-rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141a2b;font-weight:800;font-size:12px;flex:none;margin-top:1px}
+.bw-rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ongold);font-weight:800;font-size:12px;flex:none;margin-top:1px}
 .f-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
 .f-dock a{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(12px*var(--fs));font-weight:700;text-align:center}
 .f-dock a:active{transform:scale(.98)}
@@ -3617,7 +3619,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
 .y16r.now{background:var(--goldbg);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .mbar{display:flex;gap:4px;background:var(--tile);padding:3px;border-radius:99px;border:1px solid var(--line)}
 .mbar a{font-size:calc(11.5px*var(--fs));font-weight:700;padding:4px 10px;border-radius:99px;color:var(--sub);text-decoration:none}
-.mbar a.on{background:var(--gold);color:#141a2b}
+.mbar a.on{background:var(--gold);color:var(--ongold)}
 .trg span.ring,.t2e.ly b,.cell.tsj b{display:inline-grid;place-items:center;line-height:1;padding:0;font-variant-numeric:tabular-nums}
 .d4card{border-radius:14px;padding:13px 14px;margin:10px 0 12px;border:1px solid var(--line);background:var(--tile)}
 .d4card.d4-green{border-color:rgba(74,222,128,.45);background:rgba(34,197,94,.1)}
@@ -3674,7 +3676,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
   <div class="h">🤖 AI โหราจับยามเฉพาะหน้า (เรียบเรียงสไตล์ Satta7)</div>
   <div style="display:flex;gap:6px;margin-bottom:8px">
     <input type="text" id="proAiIn" placeholder="พิมพ์คำถามจับยาม (วิเคราะห์ ๔ จังหวะแบบ Satta7 จากผัง ๓ ศาสตร์)..." style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-family:inherit;font-size:var(--fs5)">
-    <button type="button" class="cpbtn" id="proAiGo" style="background:var(--gold);color:#141a2b;border:0;padding:8px 14px;font-weight:800">วิเคราะห์</button>
+    <button type="button" class="cpbtn" id="proAiGo" style="background:var(--gold);color:var(--ongold);border:0;padding:8px 14px;font-weight:800">วิเคราะห์</button>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${USER_QUICK_AI.map(x => `<button type="button" class="cpbtn pro-qchip" data-q="${esc(x.q)}">${x.ic} ${esc(x.label)}</button>`).join("")}</div>
   <div id="proAiOut" style="white-space:pre-line;font-size:var(--fs5);line-height:1.62;padding:12px 13px;border-radius:12px;background:var(--tile);border:0;margin-bottom:10px">เลือกคำถามด่วนหรือพิมพ์คำถามเพื่อรับคำพยากรณ์สไตล์ Satta7 (ฟันธงและชั่งน้ำหนัก · ผูกเรื่องจากผัง ๓ ศาสตร์ · จุดระวัง vs ตัวช่วยพลิกเกม · แนวทางปฏิบัติทันที)</div>
@@ -4253,6 +4255,11 @@ const AI_JSON_KEY_TH = [
   [/\bbestWindows\b/gi, "ช่วงยามทอง"],
   [/\bmatchedTopics\b/gi, "เรื่องที่ตรงคำถาม"],
   [/\bluckyDir\b/gi, "ทิศหาลาภ"],
+  [/\bparichet\b/gi, "สัตตเลขปริเฉท"],
+  [/\btone\s*[:=]?\s*(?:good|ดี)\b/gi, "ผลดี"],
+  [/\btone\s*[:=]?\s*(?:bad|ร้าย)\b/gi, "ผลร้าย"],
+  [/\btone\s*[:=]?\s*(?:mid|neutral|กลาง)\b/gi, "ผลกลาง"],
+  [/\btone\b/gi, "เกณฑ์"],
   [/\bcaution\b/gi, "จุดระวัง"]
 ];
 
@@ -4264,9 +4271,17 @@ function sanitizeYamAiReply(text, mode) {
     .replace(/\*/g, "")
     .trim();
   for (const [re, rep] of AI_JSON_KEY_TH) s = s.replace(re, rep);
-  // Strip any stray camelCase JSON identifiers inside parentheses
-  s = s.replace(/\(([^()]{2,260})\)/g, (_, inner) => {
-    const cleaned = inner.replace(/\b[a-z]+[A-Z][a-zA-Z0-9_]*\b/g, "").replace(/\s{2,}/g, " ").trim();
+  // Flatten nested Thai planet parens like "๗(เสาร์)" -> "๗ เสาร์" before cleaning outer parens
+  s = s.replace(/([๐-๙0-9])\s*\(([ก-๙]+)\)/g, "$1 $2");
+  // Strip any stray English ASCII identifiers & clean stray punctuation inside parentheses
+  s = s.replace(/\(([^()]{2,320})\)/g, (_, inner) => {
+    const cleaned = inner
+      .replace(/\b(?!AI\b)[A-Za-z][A-Za-z0-9_]*\b\s*[:=]?/g, "")
+      .replace(/^\s*[:;·\-,]+\s*/g, "")
+      .replace(/\s*[:;·\-,]+\s*$/g, "")
+      .replace(/\s*([·;])\s*\1+/g, " $1 ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
     return cleaned ? `(${cleaned})` : "";
   });
   for (const [re, rep] of BIZ_JARGON_REPLACE) s = s.replace(re, rep);
@@ -4600,7 +4615,7 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .brand{font-size:calc(18px*var(--fs));font-weight:800;color:var(--gold);display:flex;align-items:center;gap:8px}
 .mbar{display:flex;gap:4px;background:var(--tile);padding:3px;border-radius:99px;border:1px solid var(--line)}
 .mbar a{font-size:calc(12px*var(--fs));font-weight:700;padding:5px 11px;border-radius:99px;color:var(--sub);text-decoration:none}
-.mbar a.on{background:var(--gold);color:#141a2b}
+.mbar a.on{background:var(--gold);color:var(--ongold)}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:calc(13px*var(--fs));color:var(--sub);margin-bottom:10px}
 .ctl{display:flex;gap:6px;align-items:center}
 .ctl a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;padding:0 8px;border-radius:9px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(13px*var(--fs));font-weight:700}
@@ -4637,12 +4652,12 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .nxbox span{font-size:calc(12.5px*var(--fs));color:var(--sub)}
 .airow{display:flex;gap:7px;margin-bottom:8px}
 .aiin{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:calc(13.5px*var(--fs));font-family:inherit}
-.aigo{padding:10px 14px;border-radius:12px;border:0;background:var(--gold);color:#141a2b;font-weight:800;font-size:calc(13.5px*var(--fs));cursor:pointer;font-family:inherit;white-space:nowrap}
+.aigo{padding:10px 14px;border-radius:12px;border:0;background:var(--gold);color:var(--ongold);font-weight:800;font-size:calc(13.5px*var(--fs));cursor:pointer;font-family:inherit;white-space:nowrap}
 .qchips{display:flex;flex-wrap:wrap;gap:6px}
 .qchip{border:1px solid var(--line);background:var(--tile);color:var(--tx);border-radius:99px;padding:6px 11px;font-size:calc(12px*var(--fs));font-weight:600;cursor:pointer;font-family:inherit}
 .cpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .cpill{border:1px solid var(--line);background:var(--tile);color:var(--sub);border-radius:99px;padding:5px 11px;font-size:calc(12px*var(--fs));font-weight:700;cursor:pointer;font-family:inherit}
-.cpill.on{background:var(--gold);color:#141a2b;border-color:var(--gold)}
+.cpill.on{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;text-align:left;font-family:inherit;transition:border-color .15s}
 .tcard.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--tile)}
@@ -4651,7 +4666,7 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .tnm{font-size:calc(13px*var(--fs));font-weight:700;line-height:1.3}
 .tbdg{font-size:calc(11.5px*var(--fs));color:var(--sub);font-weight:600}
 .gtop{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:13px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
-.grank{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#141a2b;font-weight:800;font-size:calc(13.5px*var(--fs));line-height:1;flex:none}
+.grank{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ongold);font-weight:800;font-size:calc(13.5px*var(--fs));line-height:1;flex:none}
 .ginfo{display:flex;flex-direction:column;gap:2px}
 .ginfo b{font-size:calc(14.5px*var(--fs))}.ginfo span{font-size:calc(12.5px*var(--fs));color:var(--sub)}
 .uwin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:7px;font-size:calc(13px*var(--fs))}
@@ -4662,7 +4677,7 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .aifoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(11.5px*var(--fs));color:var(--sub);padding-top:9px;border-top:1px solid var(--line)}
 .unote{font-size:calc(13px*var(--fs));color:var(--sub);line-height:1.5}
 .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
-.btn{display:block;text-align:center;padding:13px 16px;border-radius:14px;background:var(--gold);color:#141a2b;font-weight:800;font-size:calc(15px*var(--fs));text-decoration:none}
+.btn{display:block;text-align:center;padding:13px 16px;border-radius:14px;background:var(--gold);color:var(--ongold);font-weight:800;font-size:calc(15px*var(--fs));text-decoration:none}
 .lnk{display:flex;align-items:center;justify-content:center;padding:13px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:calc(14px*var(--fs));text-decoration:none}
 .jitem{padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
 .jtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
@@ -4671,7 +4686,7 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .jmeta{font-size:calc(12px*var(--fs));color:var(--sub);margin-bottom:7px}
 .jacts{display:flex;flex-wrap:wrap;gap:5px}
 .jbtn{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(11.5px*var(--fs));font-weight:700}
-.jbtn.on{background:var(--gold);color:#141a2b;border-color:var(--gold)}
+.jbtn.on{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
 .jbtn.del{margin-left:auto;color:var(--red)}
 .v6-wrap{display:grid;gap:8px}
 .v6-lead{padding:11px 12px;border-radius:12px;background:rgba(236,218,174,.08);border:1px solid rgba(236,218,174,.28);line-height:1.65}
@@ -4701,6 +4716,10 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 
 
 
+:root{--ongold:#0d1326}
+@media (prefers-color-scheme:light){body:not(.dark){--ongold:#ffffff}}
+body.light{--ongold:#ffffff}
+.mbar{flex:none}.mbar a{white-space:nowrap}
 /* ===== V5.6.2-r13 Satta7 Unified Typography (7-Tier) + Content Blocking (User Mode) ===== */
 body{--k:1;--fs0:calc(var(--k)*26px);--fs1:calc(var(--k)*22px);--fs2:calc(var(--k)*18px);--fs3:calc(var(--k)*16.5px);--fs4:calc(var(--k)*15.5px);--fs5:calc(var(--k)*14px);--fs6:calc(var(--k)*12.5px);
   font:400 var(--fs4)/1.6 -apple-system,"Thonburi","Sarabun",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
