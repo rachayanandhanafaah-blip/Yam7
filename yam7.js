@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r22";
+const RUN_ID = "r23";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T14:15:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T14:40:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -2768,8 +2768,11 @@ function dashboardHTML(snap, forceMode) {
   // v7.0 ⭐ ศรี · 🔥 กาลกิณี ของทักษาวันจร · แถวเลขดาว = เลขดาว · แถวรวม (ฐาน ๔) = ฐานกำลังของดาวนั้น (ภาค ๑ หน้า ๔๓–๔๕)
   const SUM_OWN = { 1: [6], 2: [15], 3: [3, 8], 4: [4, 17], 5: [5, 19], 6: [21], 7: [7, 10, 20], 8: [12] };
   const SRI = roleOf(TKR.tk, "ศรี"), KAL = roleOf(TKR.tk, "กาลกิณี");
-  const tkMark = (v, isSum) => { const ss = isSum ? SUM_OWN[SRI].includes(v) : v === SRI, kk = isSum ? SUM_OWN[KAL].includes(v) : v === KAL;
-    return ss || kk ? `<span class="tkic">${ss ? "⭐" : ""}${kk ? "🔥" : ""}</span>` : ""; };
+  const TKI_SVG = {"⭐":`<svg class="tkis" viewBox="0 0 16 16" aria-label="ศรี"><path fill="#d49400" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z"/></svg>`,"🔥":`<svg class="tkis" viewBox="0 0 16 16" aria-label="กาลกิณี"><path fill="#d9481f" d="M8.7 1.2c.4 2.5-1.4 3.8-1.4 5.6 0 1 .7 1.7 1.5 1.7.9 0 1.6-.8 1.6-2.1 1.7 1.3 2.6 3.1 2.6 5 0 2.6-2.1 4.4-5 4.4s-5-1.9-5-4.6c0-2.6 1.8-4.7 3.7-6.8.7-.8 1.4-1.8 2-3.2z"/></svg>`};
+  const tkFlag = (v, isSum) => ({ ss: isSum ? SUM_OWN[SRI].includes(v) : v === SRI, kk: isSum ? SUM_OWN[KAL].includes(v) : v === KAL });
+  const tkClsOf = (v, isSum) => { const { ss, kk } = tkFlag(v, isSum); return ss ? " is-sri" : kk ? " is-kal" : ""; };
+  const tkMark = (v, isSum) => { const { ss, kk } = tkFlag(v, isSum);
+    return ss || kk ? `<i class="tki">${ss ? TKI_SVG["⭐"] : ""}${kk ? TKI_SVG["🔥"] : ""}</i>` : ""; };
   const tkLegOne = (ic, r, p) => `<span>${ic} ${r} = ${esc(P[p].n)} ${p === 8 ? "(๘ ไม่มีในแถวเลขดาว)" : TH(p)} · รวม ${SUM_OWN[p].map(TH).join(" ")}</span>`;
   const tkLeg = `<div class="leg2">${tkLegOne("⭐", "ศรี", SRI)}${tkLegOne("🔥", "กาลกิณี", KAL)}</div><div class="leg2"><span>เลขฐาน ๔ <b style="color:var(--good)">เขียว</b> กลุ่มดี · <b style="color:var(--mid)">ทอง</b> กลาง · <b style="color:var(--bad)">แดง</b> ร้าย (กลุ่มตามตำรา ยังไม่รวมชนเสีย)</span></div>`;
   const SUM_SHORT = v => (v === 20 ? "เสาร์กำลัง๒" : sumName(v).replace(/^กำลังพระ/, "").replace(/^พระ/, ""));
@@ -2778,12 +2781,12 @@ function dashboardHTML(snap, forceMode) {
     if (t === "g" || t === "s") {
       // v7.1.2 ลัคนาและลัคน์ ๓ ฐานย้ายไปยามอัฐกาลแล้ว → ตารางสัตตเลขไม่ไฮไลต์ช่องลัคนา/ดาวเจ้ายามในแถว ๑–๓ · คงแถบหลักที่อ่าน (ฐานรวม จรทับพื้น)
       const v = t2.rows[k][i], hit = i === t2.col;
-      return `<div class="cell tc t2${t}${t === "g" ? " p" + v : " sg-" + SUMGRP(v)} tap${hit ? " hit" : ""}" data-c="${k}${i}"><b>${keep(v)}</b><small${nmCls(t === "g" ? HOUSES[k][i] : SUM_SHORT(v))}>${t === "g" ? HOUSES[k][i] : esc(SUM_SHORT(v))}</small>${tkMark(v, t === "s")}</div>`;
+      return `<div class="cell tc t2${t}${t === "g" ? " p" + v : " sg-" + SUMGRP(v)}${tkClsOf(v, t === "s")} tap${hit ? " hit" : ""}" data-c="${k}${i}"><b>${keep(v)}</b><small${nmCls(t === "g" ? HOUSES[k][i] : SUM_SHORT(v))}>${t === "g" ? HOUSES[k][i] : esc(SUM_SHORT(v))}</small>${tkMark(v, t === "s")}</div>`;
     }
     const v = B59[k][i], H = k === "b8" ? H8 : k === "b9" ? H9 : null;
     // v6.7.2: ฐาน ๕–๗ วงเลขดาวเจ้ายามเฉพาะฐานที่คู่กับแถวลัคนา (๑→๕ ๒→๖ ๓→๗) · ฐาน ๘ ๙ วงทุกช่อง
     const lyOn = v === yl && (H || k === PAIR57[T2.rk]);
-    return `<div class="cell tc t2${t} p${v}${H ? " tap" : ""}${lyOn ? " ly" : ""}" data-c="${k}${i}"><b>${keep(v)}</b>${H ? `<small${nmCls(H[i])}>${H[i]}</small>` : ""}${tkMark(v, false)}</div>`;
+    return `<div class="cell tc t2${t} p${v}${tkClsOf(v, false)}${H ? " tap" : ""}${lyOn ? " ly" : ""}" data-c="${k}${i}"><b>${keep(v)}</b>${H ? `<small${nmCls(H[i])}>${H[i]}</small>` : ""}${tkMark(v, false)}</div>`;
   };
   // v6.7: เลขแถว ๑–๙ ด้านซ้าย (ฐาน ๑ วัน ๒ เดือน ๓ ปี ๔ รวม ๕–๗ ๘ ๙)
   const t2nums = `<div class="t2rn" style="height:${ty}px">` + T2L.map(([k, t], n) => `<span style="top:${top[k]}px;height:${T2H[t]}px">${TH(n + 1)}</span>`).join("") + `</div>`;
@@ -3390,6 +3393,8 @@ h1,.yl{font-size:var(--fs1);font-weight:800;line-height:1.28;letter-spacing:.01e
 .t2t .cell small.n10{font-size:calc(var(--k)*8px);letter-spacing:-.5px}
 .t2t .cell .tki{position:absolute;top:5px;right:5px;display:inline-flex;align-items:center;gap:1px;line-height:1;font-style:normal;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 .t2t .cell .tkis{display:block;width:calc(var(--k)*9.5px);height:calc(var(--k)*9.5px)}
+.t2t .cell.is-sri:not(.t2s):not(.tsel):not(.tsm):not(.tln):not(.tsj)::before{background:color-mix(in srgb,var(--mid) 11%,var(--card))}
+.t2t .cell.is-kal:not(.t2s):not(.tsel):not(.tsm):not(.tln):not(.tsj)::before{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 /* Sum Row (ฐาน ๔) — Exact Satta7 pill */
 .t2t .cell.t2s{background:transparent!important;border-right:0;padding:6px 0 4px}
 .t2t .cell.t2s::before{inset:2px 2px;background:var(--tile)}
