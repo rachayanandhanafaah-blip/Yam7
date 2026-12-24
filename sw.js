@@ -1,6 +1,6 @@
-// Yam7 service worker (V5.6.2-r18 Pure PWA): ใช้งานออฟไลน์ได้ 100% · ดึงไฟล์แอปจากเน็ตก่อนถ้ามีเน็ต ถ้าไม่มีใช้ของที่เก็บไว้
+// Yam7 service worker (V5.6.2-r19 Pure PWA): ใช้งานออฟไลน์ได้ 100% · ดึงไฟล์แอปจากเน็ตก่อนถ้ามีเน็ต ถ้าไม่มีใช้ของที่เก็บไว้
 // แยกแคชขาดจาก Satta7: ลบเฉพาะแคชที่ขึ้นต้นด้วย "yam7-"
-const CACHE = "yam7-5.6.2-r18";
+const CACHE = "yam7-5.6.2-r19";
 const FILES = [
   "./", "index.html", "host.js", "yam7.js", "version.json", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"

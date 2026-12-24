@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r18";
+const RUN_ID = "r19";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T12:25:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T13:10:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3715,6 +3715,20 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
     </div>`;
   })()}
 </div>
+<div class="card mn" id="proInthaCard">
+  ${(() => {
+    const ib = horaryInthaBatjan(when, S.decision);
+    return `<div class="kb-hd"><div class="h" style="margin:0">🌙 สอบยันอินทภาส–บาทจันทร์</div><span class="pill ${ib.convergence.cls}">${esc(ib.convergence.badge)}</span></div>
+    <p class="sub" style="margin:0 0 10px">${esc(ib.convergence.note)}${ib.lakna.onKhat ? ` <b class="badt">⚠️ ลัคนาเวลาทับฤกษ์ฆาต (${TH(ib.lakna.roek)}) เพิ่มความรอบคอบ</b>` : ""}</p>
+    <div class="kb-grid">
+      <div class="kb-tile"><small>⏱️ ลัคนาเวลาจับยาม</small><div>ราศี${esc(ib.lakna.rasiName)} ${TH(ib.lakna.d)}°${TH(ib.lakna.m)}' · นว.${TH(ib.lakna.nawang)} · ฤกษ์ ${TH(ib.lakna.roek)}</div></div>
+      <div class="kb-tile"><small>☀️ หลักอินทภาส (เบื้องหลัง/หลักใหญ่)</small><div>ราศี${esc(ib.intha.footName)} · ภพ${esc(ib.intha.bhavaName)} (<b class="${ib.intha.isWathana ? "good" : "bad"}t">${ib.intha.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
+      <div class="kb-tile"><small>🌙 หลักบาทจันทร์ (ใจคน/ฐานรับผล)</small><div>ราศี${esc(ib.batjan.footName)} · ภพ${esc(ib.batjan.bhavaName)} (<b class="${ib.batjan.isWathana ? "good" : "bad"}t">${ib.batjan.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
+      <div class="kb-tile"><small>⚖️ เกณฑ์อุจวิเศษ (${esc(ib.uchavises.sign)})</small><div>ราศี${esc(ib.uchavises.rasiName)} · ${esc(ib.comboLabel)}</div></div>
+    </div>
+    <div class="ft-m" style="margin-top:8px">ชั้นสอบยันเฉพาะนักพยากรณ์ (สุริยยาตร์ออฟไลน์) · ไม่พลิกคำตัดสินหลัก 🟢/🟡/🟠/🔴 · ฆาตมฤตยู ๖ ฤกษ์: ${ib.khatIntha.map(TH).join(" · ")}</div>`;
+  })()}
+</div>
 <div class="card mn" id="proBestWinCard">
   ${(() => {
     const BW = bestWindowsToday(snap, 3);
@@ -3862,7 +3876,7 @@ function showTab(n){n=+n||0;if(n<0||n>3)n=0;window.YTAB=n;
     var safe=escH(txt);
     var tone=kind==="warn"?"neg":kind==="rule"?"pos":"neu";
     return safe.replace(/\\(([^()]{3,360})\\)/g,function(m,inner){
-      if(!/(ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|อุตสาหะ|อายุ|มูละ|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|คู่|อัฐกาล|ทิศยาม|ทิศหาลาภ|เกร็ด|ผลสรุป|เจ้าชะตา|กลุ่มยาม|ตัวแทรก|จุดระวัง)/.test(inner))return m;
+      if(!/(ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|อุตสาหะ|อายุ|มูละ|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|คู่|อัฐกาล|ทิศยาม|ทิศหาลาภ|เกร็ด|ผลสรุป|เจ้าชะตา|กลุ่มยาม|ตัวแทรก|จุดระวัง|อินทภาส|บาทจันทร์|อุจวิเศษ|วัฒนะ|หายนะ|สอบยัน|สุริยยาตร์)/.test(inner))return m;
       var ct=/(กาลี|กาลกิณี|เสีย|เป็นโทษ|คู่ศัตรู|พลัดพราก|ติดขัด|สะดุด|แรงต้าน|ระวัง)/.test(inner)?"neg":/(ศรี|เดช|มนตรี|คู่มิตร|คู่สมพล|ศุภเคราะห์|เป็นคุณ|หนุน|เปิด|ดี|ได้)/.test(inner)?"pos":tone;
       return '<span class="v6-ev '+ct+'" data-pro="1">('+inner+')</span>';
     });
@@ -4170,6 +4184,145 @@ const YAM_HORARY_KB = {
   7: { group: "1-4-7", news: "ข่าวมีมูลความจริง", lost: "มีโอกาสได้คืน · หาที่มืด ของสีดำ ซอกอับ หรือใกล้ท่อ/เตาไฟ", sick: "เรื้อรัง รักษานาน ต้องดูแลใกล้ชิด", bestSub: "ยามกลาง–ยามปลาย", luckyDir: "ดีทุกทิศ" }
 };
 
+
+// ===== V5.6.2-r19: แกนสุริยยาตร์ออฟไลน์ + ลัคนาเวลาจับยาม + อินทภาส–บาทจันทร์ (เฉพาะโหมดนักพยากรณ์ · ยกจาก satta7_1.js) =====
+const Y7_SY_ANTO = [120, 96, 72, 120, 144, 168, 168, 144, 120, 72, 96, 120];
+const Y7_SY_RASI = ["เมษ", "พฤษภ", "เมถุน", "กรกฎ", "สิงห์", "กันย์", "ตุลย์", "พิจิก", "ธนู", "มังกร", "กุมภ์", "มีน"];
+const Y7_SY_BHAVA = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ", "มรณะ", "สุภะ", "กัมมะ", "ลาภะ", "วินาศ"];
+const Y7_SY_JDN_EPOCH = 1954168;
+
+function y7SyJdn(y, m, d) {
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+function y7SyDegToRDM(deg) {
+  const d = ((deg % 360) + 360) % 360, totalMin = Math.round(d * 60) % 21600;
+  const r = Math.floor(totalMin / 1800), rem = totalMin % 1800;
+  return { r, d: Math.floor(rem / 60), m: rem % 60, deg: d, totalMin };
+}
+function y7SyThaloengsok(cs) {
+  const prod = cs * 292207 + 373, H0 = Math.floor(prod / 800) + 1, rem = prod % 800;
+  const kamma0 = rem === 0 ? 0 : (800 - rem);
+  const awRaw = H0 * 11 + 650, aw0 = awRaw % 692, awQ = Math.floor(awRaw / 692);
+  return { cs, H0, kamma0, aw0, dithi0: (H0 + awQ) % 30, uch0: (H0 + 2611) % 3232, jdn0: Y7_SY_JDN_EPOCH + H0 };
+}
+function horaryInthaBatjan(whenDate, decision) {
+  const dt = whenDate instanceof Date ? whenDate : new Date(whenDate || Date.now());
+  const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate(), hh = dt.getHours(), mm = dt.getMinutes();
+  const useOff = 18; // เวลามาตรฐานไทยเทียบกรุงเทพมหานคร (๑๐๐.๕°E)
+  let jd = y7SyJdn(y, m, d), totalMin = hh * 60 + mm - useOff;
+  if (totalMin < 0) { totalMin += 1440; jd -= 1; }
+  else if (totalMin >= 1440) { totalMin -= 1440; jd += 1; }
+  let cs = y - 638, th = y7SyThaloengsok(cs);
+  if (jd < th.jdn0) { cs -= 1; th = y7SyThaloengsok(cs); }
+  const sutthin = jd - th.jdn0;
+  const kamma = sutthin * 800 + th.kamma0 + Math.floor((totalMin * 5 + 4.5) / 9);
+  const sunMeanR = Math.floor(kamma / 24350) % 12, rem1 = kamma % 24350;
+  const sunMeanD = Math.floor(rem1 / 811), rem2 = rem1 % 811;
+  const sunMeanM = Math.floor((rem2 + 7) / 14) - 3;
+  const sunMeanTotalMin = ((sunMeanR * 1800 + sunMeanD * 60 + sunMeanM) % 21600 + 21600) % 21600;
+  const sunMeanDeg = sunMeanTotalMin / 60;
+  const awAdd = Math.floor((totalMin * 11 + 720) / 1440);
+  const awSum = sutthin * 11 + th.aw0 + awAdd, awaman = awSum % 692, awQ = Math.floor(awSum / 692);
+  const dithiBase = (awQ + sutthin + th.dithi0) % 30;
+  const gMin = Math.floor(awaman / 25) + awaman, kMin = dithiBase * 720, cMin = Math.ceil(totalMin / 2);
+  const moonMeanTotalMin = ((gMin + kMin + cMin + sunMeanTotalMin - 40) % 21600 + 21600) % 21600;
+  const moonMeanDeg = moonMeanTotalMin / 60;
+  const uchDays = (th.uch0 + sutthin) % 3232;
+  const uchDeg = (((uchDays * 3 + (totalMin * 3) / 1440) / 808) * 30) % 360;
+  const uchavisesDeg = ((moonMeanDeg - uchDeg) % 360 + 360) % 360;
+  const uchavises = y7SyDegToRDM(uchavisesDeg);
+  const sunTrue = y7SyDegToRDM(((sunMeanDeg - (130.5 / 60) * Math.sin((sunMeanDeg - 80) * Math.PI / 180)) % 360 + 360) % 360);
+  const moonTrue = y7SyDegToRDM(((moonMeanDeg - (302 / 60) * Math.sin(uchavisesDeg * Math.PI / 180)) % 360 + 360) % 360);
+
+  // ลัคนาเวลาจับยาม (อันโตนาที ๑๒ ราศี)
+  let minsSince6 = (hh * 60 + mm) - 360;
+  if (minsSince6 < 0) minsSince6 += 1440;
+  let netMin = minsSince6 - useOff;
+  if (netMin < 0) netMin += 1440;
+  const sunDegInRasi = sunTrue.d + sunTrue.m / 60;
+  const antoSun = Y7_SY_ANTO[sunTrue.r], futureSun = antoSun - (antoSun * sunDegInRasi) / 30;
+  let lr = sunTrue.r, rem = netMin, degInRasi = 0;
+  if (rem < futureSun) { degInRasi = sunDegInRasi + (rem * 30) / antoSun; }
+  else {
+    rem -= futureSun; lr = (lr + 1) % 12;
+    while (rem >= Y7_SY_ANTO[lr]) { rem -= Y7_SY_ANTO[lr]; lr = (lr + 1) % 12; }
+    degInRasi = (rem * 30) / Y7_SY_ANTO[lr];
+  }
+  const ld = Math.floor(degInRasi), lm = Math.round((degInRasi - ld) * 60);
+  const lakNawang = Math.min(9, Math.floor((degInRasi * 3) / 10) + 1);
+  const lakRoek = Math.floor((lr * 1800 + degInRasi * 60) / 800) % 27 + 1;
+
+  // คำนวณหลักอินทภาส & หลักบาทจันทร์ + ฆาตมฤตยู ๖ แห่ง
+  const moonTotalMin = (moonTrue.r * 30 + moonTrue.d) * 60 + moonTrue.m;
+  const roekMoon = Math.floor(moonTotalMin / 800), roekMoonMin = Math.floor(((moonTotalMin % 800) * 60) / 800);
+  const csMod = cs % 108, sunDegRounded = sunTrue.d + (sunTrue.m > 30 ? 1 : 0);
+  const sak = [Math.floor(csMod / 4), csMod % 4, sunTrue.r, sunDegRounded];
+  const b2 = Math.floor(roekMoonMin / 15), rem15 = roekMoonMin % 15;
+  const jan = [roekMoon, b2, Math.floor((rem15 * 24) / 30), (rem15 * 24) % 30];
+  let p4 = sak[3] + jan[3], c3 = Math.floor(p4 / 30); p4 %= 30;
+  let p3 = sak[2] + jan[2] + c3, c2 = Math.floor(p3 / 12); p3 %= 12;
+  let p2 = sak[1] + jan[1] + c2, c1 = Math.floor(p2 / 4); p2 %= 4;
+  const pati = [(sak[0] + jan[0] + c1) % 27, p2, p3, p4];
+  const toPillar = arr => {
+    const val = arr[0] * 4 + arr[1], footRasi = Math.floor(val / 9) % 12;
+    const bhava = ((footRasi - lr) % 12 + 12) % 12 + 1;
+    const isOdd = bhava % 2 === 1;
+    const isWathana = uchavises.r >= 6 ? isOdd : !isOdd;
+    return { footRasi, footName: Y7_SY_RASI[footRasi], bhava, bhavaName: Y7_SY_BHAVA[bhava - 1], isWathana };
+  };
+  const calcKhat6 = arr => {
+    const k1 = arr[0] + ((arr[1] || arr[2] || arr[3]) ? 1 : 0);
+    const norm = v => ((v - 1) % 27 + 27) % 27 + 1;
+    const m1 = norm(k1), m2 = norm(m1 + 9), m3 = norm(m2 + 9);
+    return [m1, m2, m3, norm(m1 + 4), norm(m2 + 4), norm(m3 + 4)];
+  };
+  const intha = toPillar(pati), batjan = toPillar(jan);
+  const khatIntha = calcKhat6(pati);
+  const lakOnKhat = khatIntha.includes(lakRoek);
+  const wCount = (intha.isWathana ? 1 : 0) + (batjan.isWathana ? 1 : 0);
+  const comboLabel = wCount === 2 ? "วัฒนะคู่ (อุดมชาตา)" : wCount === 1 ? (intha.isWathana ? "อินทภาสวัฒนะ · บาทจันทร์หายนะ" : "อินทภาสหายนะ · บาทจันทร์วัฒนะ") : "หายนะคู่ (มีแรงต้านแฝง)";
+
+  // ระบบจัดการข้อขัดแย้ง ๔ ศาสตร์ (Convergence / Divergence — ไม่พลิกคำตัดสินหลัก 🟢/🟡/🟠/🔴)
+  const ck = (decision && decision.caseKey) || "yellow";
+  const corePos = ck === "green" || ck === "yellow";
+  let conv;
+  if (corePos && wCount >= 1) {
+    conv = {
+      key: "converge_good", cls: "good", badge: "🟢 สอบยันตรงกัน",
+      note: wCount === 2
+        ? "ทั้งแกน ๓ ศาสตร์หลักและอินทภาส–บาทจันทร์ (วัฒนะคู่) หนุนตรงกัน ลงมือได้อย่างมั่นใจ"
+        : "แกน ๓ ศาสตร์หลักเปิดทาง และอินทภาส–บาทจันทร์มีฝ่ายวัฒนะช่วยพยุง เดินหน้าได้แต่เก็บรายละเอียดให้ครบ"
+    };
+  } else if (corePos && wCount === 0) {
+    conv = {
+      key: "blind_spot", cls: "mid", badge: "🟡 ดีแต่มีจุดบอดแฝง",
+      note: "ทำได้ตามแกน ๓ ศาสตร์หลัก แต่รากฐานอินทภาส–บาทจันทร์ตกหายนะคู่ เตือนจุดบอดลับหลัง — ตรวจเอกสาร เงื่อนไข และเจตนาอีกฝ่ายให้รัดกุมก่อนปิดดีล"
+    };
+  } else if (!corePos && wCount === 2) {
+    conv = {
+      key: "cushion", cls: "good", badge: "🔵 มีตัวพยุงผ่อนหนัก",
+      note: "ยังควรชะลอตามแกน ๓ ศาสตร์หลัก แต่รากฐานอินทภาส–บาทจันทร์เป็นวัฒนะคู่ — หากจำเป็นต้องลงมือจริงยังมีแรงพยุงผ่อนหนักเป็นเบา"
+    };
+  } else if (!corePos && wCount === 1) {
+    conv = {
+      key: "mixed_caution", cls: "mid", badge: "⚪ สอบยันกึ่งกลาง",
+      note: "แกน ๓ ศาสตร์หลักให้ชะลอ ส่วนอินทภาส–บาทจันทร์อยู่ระดับมัธยม (สุข–ทุกข์สลับ) แนะนำเดินทีละขั้นไม่เร่งรัด"
+    };
+  } else {
+    conv = {
+      key: "double_warn", cls: "bad", badge: "🔴 เตือนซ้ำสองชั้น",
+      note: "ทั้งแกน ๓ ศาสตร์หลักและอินทภาส–บาทจันทร์ (หายนะคู่) ส่งสัญญาณเตือนตรงกัน ควรงดเรื่องสำคัญและขยับไปช่วงยามทองถัดไป"
+    };
+  }
+  return {
+    lakna: { r: lr, rasiName: Y7_SY_RASI[lr], d: ld, m: lm, nawang: lakNawang, roek: lakRoek, onKhat: lakOnKhat },
+    uchavises: { r: uchavises.r, rasiName: Y7_SY_RASI[uchavises.r], sign: uchavises.r >= 6 ? "+" : "-" },
+    intha, batjan, khatIntha, wCount, comboLabel, convergence: conv,
+    proLine: `${conv.badge} · ลัคนาเวลาราศี${Y7_SY_RASI[lr]} (นว.${TH(lakNawang)}) · อินทภาสราศี${intha.footName} ภพ${intha.bhavaName} (${intha.isWathana ? "วัฒนะ" : "หายนะ"}) · บาทจันทร์ราศี${batjan.footName} ภพ${batjan.bhavaName} (${batjan.isWathana ? "วัฒนะ" : "หายนะ"})`
+  };
+}
+
 function horaryKbLookup(snap) {
   const ch = (snap && snap.chart) || {};
   const lord = ch.yamLord || 1;
@@ -4234,6 +4387,10 @@ const USER_ASTRO_SCRUB = [
   [/ชนเสีย|มหาอุบาทว์/g, "จุดสะดุด"],
   [/\b\d+(?:\.\d+)?\s*\/\s*10\b/g, ""],
   [/[๐-๙]+(?:\.[๐-๙]+)?\s*\/\s*๑๐/g, ""],
+  [/อินทภาส/g, "ภาพรวมเบื้องหลัง"],
+  [/บาทจันทร์/g, "ความมั่นคงปลายทาง"],
+  [/อุจวิเศษ/g, "จังหวะเสริม"],
+  [/สุริยยาตร์/g, "จังหวะเวลา"],
   [/คะแนน/g, "จังหวะ"]
 ];
 
@@ -4260,6 +4417,8 @@ const AI_JSON_KEY_TH = [
   [/\btone\s*[:=]?\s*(?:bad|ร้าย)\b/gi, "ผลร้าย"],
   [/\btone\s*[:=]?\s*(?:mid|neutral|กลาง)\b/gi, "ผลกลาง"],
   [/\btone\b/gi, "เกณฑ์"],
+  [/\binthaBatjan\b/gi, "อินทภาส–บาทจันทร์"],
+  [/\bconvergence\b/gi, "ผลสอบยัน"],
   [/\bcaution\b/gi, "จุดระวัง"]
 ];
 
@@ -4406,6 +4565,7 @@ function yamAiContext(snap, question, mode) {
     },
     personalTaksa: personalTaksaCompare(snap),
     horaryKb: horaryKbLookup(snap),
+    ...(m === "pro" ? { inthaBatjan: horaryInthaBatjan(when, D4) } : {}),
     matchedTopics: matched
   };
 }
