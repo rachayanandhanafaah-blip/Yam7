@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r20";
+const RUN_ID = "r21";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T13:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T13:45:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3787,7 +3787,7 @@ ${(() => {
 </div>
 <script>
 window.YTAB=0;
-function showTab(n){n=+n||0;if(n<0||n>3)n=0;window.YTAB=n;
+function showTab(n){n=+n||0;if(n<0||n>4)n=0;window.YTAB=n;
   var a=document.querySelectorAll(".ytabs a"),p=document.querySelectorAll(".ypane");
   for(var i=0;i<a.length;i++){var on=+a[i].getAttribute("data-tab")===n;a[i].classList.toggle("on",on);a[i].setAttribute("aria-selected",on?"true":"false");}
   for(var j=0;j<p.length;j++)p[j].classList.toggle("on",+p[j].getAttribute("data-pane")===n);}
