@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r23";
+const RUN_ID = "r26";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T14:40:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T21:37:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -479,7 +479,6 @@ const DIR = fm.joinPath(fm.documentsDirectory(), "yam7");
 if (!fm.fileExists(DIR)) fm.createDirectory(DIR, true);
 const F_SETTINGS = fm.joinPath(DIR, "settings.json");
 const F_SNAPSHOT = fm.joinPath(DIR, "snapshot.json");
-const F_JOURNAL = fm.joinPath(DIR, "journal.json");
 const readJSON = f => { try { return fm.fileExists(f) ? JSON.parse(fm.readString(f)) : null; } catch (e) { return null; } };
 const writeJSON = (f, o) => fm.writeString(f, JSON.stringify(o));
 
@@ -2874,7 +2873,7 @@ function dashboardHTML(snap, forceMode) {
   const S9_T2 = evalS9Chart(t2.rows, B59);
   const S9_TR = evalS9Transit(ch, ch.rows);
   const SUB9_JS = JSON.stringify(SUB9.slots.map(s => ({
-    no: TH(s.no), name: s.name, time: s.time, desc: s.desc, id: s.id, now: s.now
+    no: TH(s.no), name: s.name, time: s.time, desc: s.desc, now: s.now
   }))).replace(/</g, "\\u003c");
   const sub9Widget = (uid) => `<div class="sub9w" data-s9="${uid}">
     <div class="sub9g">${SUB9.slots.map(s => `<button type="button" class="s9b${s.now ? " now sel" : ""}" data-si="${s.idx}"><b>${TH(s.no)}</b><small>${esc(s.name.slice(0, 4))}</small></button>`).join("")}</div>
@@ -3877,7 +3876,7 @@ function showTab(n){n=+n||0;if(n<0||n>4)n=0;window.YTAB=n;
       var idx=+b.getAttribute("data-si"),it=S9[idx];if(!it)return;
       var bs=w.querySelectorAll(".s9b");for(var j=0;j<bs.length;j++)bs[j].classList.toggle("sel",j===idx);
       var d=w.querySelector(".s9d");
-      if(d)d.innerHTML='<div class="s9dh"><span>ช่วงที่ '+T(it.no)+' · '+escH(it.name)+(it.now?' (ตอนนี้)':'')+'</span><span>'+T(it.time)+' น.</span></div><div class="s9dt">'+escH(T(it.desc))+' <span class="kref">['+escH(T(it.id))+']</span></div>';
+      if(d)d.innerHTML='<div class="s9dh"><span>ช่วงที่ '+T(it.no)+' · '+escH(it.name)+(it.now?' (ตอนนี้)':'')+'</span><span>'+T(it.time)+' น.</span></div><div class="s9dt">'+escH(T(it.desc))+'</div>';
     });
   })(ws[i]);}
 })();
@@ -3893,7 +3892,7 @@ function showTab(n){n=+n||0;if(n<0||n>4)n=0;window.YTAB=n;
     cpSafe(b.getAttribute("data-copy")||"").then(function(ok){b.textContent=ok?"✓ คัดลอกแล้ว":"คัดลอกไม่ได้";setTimeout(function(){b.textContent=orig;},1800);});
   });
   var pIn=document.getElementById("proAiIn"), pGo=document.getElementById("proAiGo"), pOut=document.getElementById("proAiOut"), pStat=document.getElementById("proAiStat"), pCp=document.getElementById("proAiCopy"), pRaw="";
-  var PRO_AI_CTX=${JSON.stringify({ snapIso: snap.questionTime, base: buildYamAiPrompts(snap, "", "pro"), fallback: zeroAiHoraryReply(snap, "", "pro") }).replace(/</g, "\u003c")};
+  var PRO_AI_CTX=${JSON.stringify({ snapIso: snap.questionTime, base: buildYamAiPrompts(snap, "", "pro"), fallback: zeroAiHoraryReply(snap, "", "pro") }).replace(/</g, "\\u003c")};
   function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function fmtProBody(txt,kind){
     var safe=escH(txt);
@@ -3960,7 +3959,7 @@ function showTab(n){n=+n||0;if(n<0||n>4)n=0;window.YTAB=n;
   });
 })();
 </script></body></html>`;
-  return thaiHTML(html);
+  return thaiHTML(stripPageCites(html));
 }
 
 
@@ -4087,113 +4086,6 @@ function bestWindowsToday(snap, limit) {
     return { top3: [], allRemaining: [], scannedCount: 0, greenCount: 0 };
   }
 }
-
-// ================= v4.0.0-r004 สมุดบันทึกผลจับยาม (Horary Journal · บันทึกลง yam7_vault_v1) =================
-const JOURNAL_MAX = 100;
-const OUTCOME_META = {
-  pending: { key: "pending", ic: "⏳", label: "รอเฉลยผลจริง" },
-  hit:     { key: "hit",     ic: "✅", label: "ตรงตามที่จับยาม" },
-  partial: { key: "partial", ic: "〰️", label: "ใกล้เคียงบางส่วน" },
-  miss:    { key: "miss",    ic: "❌", label: "ไม่ตรง" }
-};
-
-function readJournal() {
-  try {
-    const raw = readJSON(F_JOURNAL);
-    return Array.isArray(raw) ? raw : [];
-  } catch (e) { return []; }
-}
-
-function writeJournal(list) {
-  const clean = Array.isArray(list) ? list.slice(0, JOURNAL_MAX) : [];
-  writeJSON(F_JOURNAL, clean);
-  return clean;
-}
-
-function saveJournalEntry(snap, opts) {
-  const o = opts || {};
-  const S = scoreAll(snap), D4 = S.decision;
-  const ch = snap.chart || {}, c = chartOfSnap(snap), a = analyze(c);
-  const when = new Date(snap.questionTime);
-  const topicName = String(o.topic || "ทั่วไป").trim() || "ทั่วไป";
-  let decObj = { caseKey: D4.caseKey, badge: D4.badge, headline: D4.headline, baseGood: D4.baseGood, t2Good: D4.t2Good };
-  if (topicName !== "ทั่วไป") {
-    const TT = topicsAll(snap, S);
-    const found = TT.find(x => x.tp.k === topicName);
-    if (found) {
-      const td = decideTopic4(found);
-      decObj = { caseKey: td.caseKey, badge: td.badge, headline: td.headline, baseGood: td.outcomeTone === "good", t2Good: td.timingTone === "good" };
-    }
-  }
-  const entry = {
-    id: `j_${Date.now().toString(36)}_${Math.floor(Math.random() * 9999).toString(36)}`,
-    createdAt: new Date().toISOString(),
-    questionTime: snap.questionTime,
-    dateThai: when.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }),
-    hm: hm(when),
-    question: String(o.question || "").trim() || (topicName !== "ทั่วไป" ? `เช็กจังหวะเรื่อง${topicName}` : "เช็กจังหวะเวลาตอนนี้"),
-    topic: topicName,
-    decision: decObj,
-    aiReply: String(o.aiReply || "").trim().slice(0, 600),
-    chartSnapshot: {
-      yamNo: ch.yamNo,
-      yamName: YAM_NAME[ch.isNight ? "night" : "day"][ch.yamLord],
-      yamLord: `${P[ch.yamLord].n} ${TH(ch.yamLord)}`,
-      subName: SUBN[ch.sub] || "ยามต้น",
-      lagnaHouse: a.lagnaHouse,
-      sum: a.sum,
-      taksaRole: a.role,
-      t2Code: S.t2.t2.text,
-      t2Mode: S.t2.t2.mode,
-      s6ProLine: D4.s6Note.hasAlert ? D4.s6Note.proLine : "",
-      lunar: (snap.lunar && snap.lunar.label) || ""
-    },
-    outcome: "pending",
-    outcomeNote: String(o.note || "").trim().slice(0, 240),
-    resolvedAt: null
-  };
-  const list = readJournal();
-  list.unshift(entry);
-  writeJournal(list);
-  return entry;
-}
-
-function resolveJournalEntry(id, outcome, note) {
-  const validOut = Object.prototype.hasOwnProperty.call(OUTCOME_META, outcome) ? outcome : "pending";
-  const list = readJournal();
-  let updated = null;
-  for (let i = 0; i < list.length; i++) {
-    if (list[i].id === id) {
-      list[i].outcome = validOut;
-      if (note !== undefined && note !== null) list[i].outcomeNote = String(note).trim().slice(0, 240);
-      list[i].resolvedAt = validOut === "pending" ? null : new Date().toISOString();
-      updated = list[i];
-      break;
-    }
-  }
-  if (updated) writeJournal(list);
-  return updated;
-}
-
-function deleteJournalEntry(id) {
-  const list = readJournal();
-  const next = list.filter(x => x.id !== id);
-  if (next.length !== list.length) { writeJournal(next); return true; }
-  return false;
-}
-
-function journalStats(entries) {
-  const list = Array.isArray(entries) ? entries : readJournal();
-  const total = list.length;
-  const hit = list.filter(x => x.outcome === "hit").length;
-  const partial = list.filter(x => x.outcome === "partial").length;
-  const miss = list.filter(x => x.outcome === "miss").length;
-  const pending = list.filter(x => !x.outcome || x.outcome === "pending").length;
-  const resolved = hit + partial + miss;
-  const hitRatePct = resolved > 0 ? Math.round(((hit + partial * 0.5) / resolved) * 100) : 0;
-  return { total, resolved, hit, partial, miss, pending, hitRatePct };
-}
-
 
 // ================= v4.1.0-pwa คลังเกร็ดจับยามเฉพาะหน้า (จาก KB_01 · KB_02 · KB_04 · ไม่แก้สูตรหลัก) =================
 // รวมเกณฑ์สอบยันที่ตรงกันของ [ตำราหลัก M4-YM-001], [บรมครู 72 | 7.17 ก.], [บรมครู 56 | 7.11 จ.] และทักษา 2 ทาง [B13]
@@ -4452,6 +4344,11 @@ const USER_ASTRO_SCRUB = [
   [/สัตตาภิธรรม/g, "สัญญาณเสริม"],
   [/ยามอุบัติกาล/g, "สัญญาณเสริม"],
   [/ลัคนาจร/g, "จุดตั้งต้นของช่วงเวลานี้"],
+  [/ลัคนา|ลัคน์/g, "จุดตั้งต้น"],
+  [/กาลี/g, "จุดที่ควรเลี่ยง"],
+  [/ดาวเจ้ายาม|ดาวประธาน|ดาวประจำยาม/g, "แรงหลักของช่วงนี้"],
+  [/นวางค์|ตรียางค์/g, "จังหวะย่อย"],
+  [/สัตตเลข|ปริเฉท/g, "จังหวะนาทีนี้"],
   [/ฐานรวม/g, "กำลังของช่วงเวลา"],
   [/ทักษาวันจร|ทักษา/g, "จังหวะของวัน"],
   [/กาลกิณี/g, "จุดที่ควรเลี่ยง"],
@@ -4494,11 +4391,60 @@ const AI_JSON_KEY_TH = [
   [/\btone\b/gi, "เกณฑ์"],
   [/\binthaBatjan\b/gi, "อินทภาส–บาทจันทร์"],
   [/\bconvergence\b/gi, "ผลสอบยัน"],
-  [/\bcaution\b/gi, "จุดระวัง"]
+  [/\bcaution\b/gi, "จุดระวัง"],
+  // V5.6.2-r26: คีย์และค่าจากข้อมูลจับยามที่เคยหลุดนอกวงเล็บ
+  [/\byamAtthakarn\b/gi, "ยามอัฐกาล"],
+  [/\bcaseKey\b\s*(?:[:=]|เป็น|คือ)?\s*["']?(?:green|yellow|orange|red)?\b["']?/gi, "ผลสรุป"],
+  [/\bnextGoldenWindow(?:Pro)?\b/gi, "ช่วงดีถัดไป"],
+  [/\b(?:validUntilHM|remainingMinutes)\b/gi, "เวลาที่เหลือ"],
+  [/\blagnaHouse\b/gi, "ลัคนา"],
+  [/\bluckyColors\b/gi, "สีเสริม"],
+  [/\bavoidColor\b/gi, "สีที่ควรเลี่ยง"],
+  [/\bbestSub\b/gi, "ช่วงที่เหมาะ"],
+  [/\bastroDay\b/gi, "วันนี้"],
+  [/\bsubYam\b/gi, "ช่วงเวลานี้"],
+  [/\byamName\b/gi, "ชื่อยาม"],
+  [/\byamLord\b/gi, "ดาวประจำยาม"],
+  [/\b(?:score|verdict)\b\s*[:=]?\s*(?:[-+]?[0-9๐-๙]+(?:\.[0-9๐-๙]+)?(?:\s*\/\s*[0-9๐-๙]+)?)?/g, ""],
+  [/\b(?:double_warn|converge_good|blind_spot)\b/g, ""],
+  [/\b(?:dateThai|wanPhra|rowKey|baseGood|t2Good|yamNo|sumName|sumLine|planetRole|roleMeaning|hasAlert|isKetu|userLine|proLine|birthLord|birthLabel|yamAsk|dayLord|yamInDay|dayInYam|baseTone|t2Tone|rasiName|roekInfo|bad42|onKhat|uchavises|footRasi|footName|bhavaName|isWathana|bhavaDesc|khatIntha|wCount|comboLabel|kalakini|headline|badge|lakna|nawang|batjan)\b\s*[:=]?\s*(?:true|false|null)?/g, ""]
 ];
 
-function sanitizeYamAiReply(text, mode) {
+// V5.6.2-r26: ตัดการอ้างเลขหน้าหนังสือออกจากข้อความที่แสดง ("ฐานหน้า ๑๓" เป็นคำอ่านผัง ไม่ใช่เลขหน้า จึงคงไว้)
+const PG_N = "[0-9๐-๙]{1,3}(?:\\s?[–-]\\s?[0-9๐-๙]{1,3})?(?![0-9๐-๙])";
+const PG_CITE = `(?:ตำรา\\s?)?ภาค\\s?[0-9๐-๙]{1,2}\\s?หน้า\\s?${PG_N}(?:\\s?[·,]\\s?${PG_N}(?=\\s?\\)))*`;
+const PG_RULES = [
+  [new RegExp(`\\s*\\(${PG_CITE}\\)`, "g"), ""],
+  [new RegExp(`\\(${PG_CITE}\\s*·\\s*`, "g"), "("],
+  [new RegExp(`>${PG_CITE}\\s*·\\s*`, "g"), ">"],
+  [new RegExp(`\\s*·\\s*${PG_CITE}`, "g"), ""],
+  [new RegExp(`\\s*${PG_CITE}`, "g"), ""]
+];
+const stripPageCites = s => PG_RULES.reduce((t, [re, rep]) => t.replace(re, rep), String(s));
+
+// V5.6.2-r26: ตัดรหัสตำรา เลขหน้า และเทพจร ออกจากคำตอบ AI
+function scrubAiRefs(text) {
   let s = String(text || "")
+    .replace(/[ \t]*[\[【][^\]】\n]*(?:[SMB][0-9๐-๙]+|บรมครู|ตำรา|หน้า\s?[0-9๐-๙]+|น\.\s?[0-9๐-๙]+)[^\]】\n]*[\]】]/g, "")
+    .replace(/[ \t]*\b[SMB][0-9๐-๙]{1,2}(?:-[A-Z0-9๐-๙]+)+/g, "");
+  s = stripPageCites(s)
+    .replace(/[ \t]*\(\s*(?:ดู|ที่|จาก|อ้างอิง)?\s*(?:หน้า|น\.)\s?[0-9๐-๙]{1,3}(?:\s?[–-]\s?[0-9๐-๙]{1,3})?\s*\)/g, "")
+    .replace(/((?:ตำรา|หนังสือ|คัมภีร์|เล่ม)[^\s\n]{0,20}(?:\s?[0-9๐-๙]{1,2})?)\s?หน้า(?:ที่)?\s?[0-9๐-๙]{1,3}(?:\s?[–-]\s?[0-9๐-๙]{1,3})?(?![0-9๐-๙])/g, "$1")
+    // "น.๒๐๓" = เลขหน้า แต่ "๑๐:๓๐ น. ๒๐ นาที" = เวลา ต้องไม่แตะ
+    .replace(/(^|[^0-9๐-๙\s])([ \t]*)น\.\s?[0-9๐-๙]{2,3}(?:\s?[–-]\s?[0-9๐-๙]{2,3})?(?![0-9๐-๙:.])/gm, "$1");
+  if (/เทพจร/.test(s)) {
+    s = s.split("\n").map(line => {
+      if (!/เทพจร/.test(line)) return line;
+      if (/^[^:]{0,80}เทพจร[^:]{0,80}:/.test(line)) return "";
+      return line.split(/[ \t]+/).filter(w => !/เทพจร/.test(w)).join(" ");
+    }).join("\n");
+  }
+  return s.replace(/(ตาม|จาก|ใน|และ|กับ)[ \t]+(?=และ(?:[ \t]|$)|$)/gm, "").replace(/[ \t]+(?:ตาม|จาก|และ)(?:[ \t]+(?:ตาม|จาก|และ))*[ \t]*$/gm, "");
+}
+
+function sanitizeYamAiReply(text, mode) {
+  let s = scrubAiRefs(text)
+    .replace(/[ \t]*(?:ได้|ที่)?\s*คะแนน(?:รวม)?\s*[:=]?\s*[0-9๐-๙]+(?:\.[0-9๐-๙]+)?\s*\/\s*(?:100|10|๑๐๐|๑๐)(?![0-9๐-๙])/g, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/^#{1,4}\s*/gm, "")
     .replace(/^\s*[-*]\s+/gm, "• ")
@@ -4516,7 +4462,7 @@ function sanitizeYamAiReply(text, mode) {
       .replace(/\s*([·;])\s*\1+/g, " $1 ")
       .replace(/\s{2,}/g, " ")
       .trim();
-    return cleaned ? `(${cleaned})` : "";
+    return cleaned && !(cleaned !== inner.trim() && /^[0-9๐-๙.\/\s+-]+$/.test(cleaned)) ? `(${cleaned})` : "";
   });
   for (const [re, rep] of BIZ_JARGON_REPLACE) s = s.replace(re, rep);
   s = s.replace(/(?:โซน)?ไฟ(?:เขียว|เหลือง|แดง)/g, "จังหวะนี้").replace(/\(\s*\d+(?:\.\d+)?\s*\/\s*10\s*\)/g, "");
@@ -4524,7 +4470,7 @@ function sanitizeYamAiReply(text, mode) {
     s = s.replace(/\([^)]*(?:ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|ศุภเคราะห์|บาปเคราะห์|เกตุ|ราหู|เกร็ด|ทิศหาลาภ|ผลสรุป)[^)]*\)/g, "");
     for (const [re, rep] of USER_ASTRO_SCRUB) s = s.replace(re, rep);
   }
-  return s.replace(/\n{3,}/g, "\n\n").trim();
+  return s.replace(/\(\s*\)/g, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 function matchTopicsForQuestion(question, TT) {
@@ -4579,7 +4525,7 @@ function yamAiContext(snap, question, mode) {
       iso: snap.questionTime,
       dateThai: when.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
       hm: hm(when),
-      astroDay: `${c.isNight ? "คืน" : ""}วัน${DAYS[c.dayIdx]}${c.taksaLord === 8 ? " (พุธกลางคืน/ราหู)" : ""}`,
+      astroDay: `${ch.isNight ? "คืน" : ""}วัน${DAYS[ch.dayIdx]}${c.taksaLord === 8 ? " (พุธกลางคืน/ราหู)" : ""}`,
       lunar: (snap.lunar && snap.lunar.label) || "",
       wanPhra: !!(snap.lunar && snap.lunar.wanPhra)
     },
@@ -4604,7 +4550,7 @@ function yamAiContext(snap, question, mode) {
     yamAtthakarn: {
       role: "ผลลัพธ์ปลายทาง",
       yamNo: ch.yamNo,
-      yamName: YAM_NAME[c.isNight ? "night" : "day"][c.yamLord],
+      yamName: YAM_NAME[ch.isNight ? "night" : "day"][c.yamLord],
       yamLord: `${P[c.yamLord].n} (${c.yamLord})`,
       lagnaHouse: a.lagnaHouse,
       sum: a.sum,
@@ -4810,19 +4756,6 @@ function userDashboardHTML(snap) {
   const allWinHTML = BW.allRemaining.map(w => `<div class="uwin uwin-${w.caseKey}"><div><div class="uwt">${esc(w.range)}</div><div class="uws">${esc(w.waitTxt)}</div></div><div class="uwb">${esc(w.badge)}</div></div>`).join("");
   const bwCopyTxt = `ชั่วโมงทองวันนี้ (Top ๓) · Yam7\n` + BW.top3.map(w => `${TH(w.rank)}. ${w.range} — ${w.badge} (${w.waitTxt})`).join("\n");
 
-  // สมุดบันทึกผลจับยาม (Horary Journal · ภาษาคนล้วน 100% ฝั่ง User Mode)
-  const jList = readJournal();
-  const jSt = journalStats(jList);
-  const jStatLine = jSt.total
-    ? `บันทึกไว้ ${TH(jSt.total)} เรื่อง · ตรง ${TH(jSt.hit)} · ใกล้เคียง ${TH(jSt.partial)} · ไม่ตรง ${TH(jSt.miss)} · รอเฉลย ${TH(jSt.pending)}`
-    : `ยังไม่มีรายการบันทึก ลองกด "📓 บันทึกไว้เช็กผลทีหลัง" เพื่อเก็บไว้ติ๊กเฉลยผลจริงครับ`;
-  const userJournalHTML = jList.length
-    ? jList.slice(0, 15).map(e => {
-        const om = OUTCOME_META[e.outcome] || OUTCOME_META.pending;
-        return `<div class="jitem"><div class="jtop"><b>${esc(e.question)}</b><span class="jtm">${esc(e.dateThai)} · ${esc(e.hm)} น.</span></div><div class="jmeta">${esc(e.decision.badge)} · ${esc(om.ic)} ${esc(om.label)}</div><div class="jacts"><a class="jbtn${e.outcome === "hit" ? " on" : ""}" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=hit">✅ ตรง</a><a class="jbtn${e.outcome === "partial" ? " on" : ""}" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=partial">〰️ ใกล้เคียง</a><a class="jbtn${e.outcome === "miss" ? " on" : ""}" href="yam://jtick?id=${encodeURIComponent(e.id)}&out=miss">❌ ไม่ตรง</a><a class="jbtn del" href="yam://jdel?id=${encodeURIComponent(e.id)}">🗑️</a></div></div>`;
-      }).join("")
-    : `<div class="unote">เมื่อบันทึกคำถามไว้ คุณสามารถกลับมาติ๊กเฉลยได้ทีหลังว่าผลจริงเป็นอย่างไร</div>`;
-
   // ปุ่มกรองหมวด + การ์ด 28 เรื่อง (โซนที่ 3)
   const catPillsHTML = `<button type="button" class="cpill on" data-cat="all">ทั้งหมด (${TH(topicList.length)})</button>` +
     USER_TOPIC_CATS.map(c => `<button type="button" class="cpill" data-cat="${c.id}">${c.ic} ${esc(c.label)}</button>`).join("");
@@ -4914,15 +4847,6 @@ body{margin:0;padding:0;min-height:100vh;color:var(--tx);font-family:-apple-syst
 .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 .btn{display:block;text-align:center;padding:13px 16px;border-radius:14px;background:var(--gold);color:var(--ongold);font-weight:800;font-size:calc(15px*var(--fs));text-decoration:none}
 .lnk{display:flex;align-items:center;justify-content:center;padding:13px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:calc(14px*var(--fs));text-decoration:none}
-.jitem{padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
-.jtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
-.jtop b{font-size:calc(13.5px*var(--fs));line-height:1.35}
-.jtm{font-size:calc(11px*var(--fs));color:var(--sub);white-space:nowrap}
-.jmeta{font-size:calc(12px*var(--fs));color:var(--sub);margin-bottom:7px}
-.jacts{display:flex;flex-wrap:wrap;gap:5px}
-.jbtn{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:calc(11.5px*var(--fs));font-weight:700}
-.jbtn.on{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
-.jbtn.del{margin-left:auto;color:var(--red)}
 .v6-wrap{display:grid;gap:8px}
 .v6-lead{padding:11px 12px;border-radius:12px;background:rgba(236,218,174,.08);border:1px solid rgba(236,218,174,.28);line-height:1.65}
 .v6-lead-tag{font-size:calc(11px*var(--fs));font-weight:800;color:var(--gold);margin-bottom:4px;letter-spacing:.2px}
@@ -5020,7 +4944,6 @@ body.fs1{--k:1.06}body.fs2{--k:1.14}
     <div class="cdbar">
       <span>ช่วงเวลานี้: ${hm(yamStart)}–${hmE(yamEnd)} น. · <span id="ucd">เช็กเวลาใหม่ได้ตลอด</span></span>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="cpbtn" id="uSaveJBtn">📓 บันทึก</button>
         <button type="button" class="cpbtn" id="uCopyBtn">📋 คัดลอก</button>
       </div>
     </div>
@@ -5078,16 +5001,10 @@ body.fs1{--k:1.06}body.fs2{--k:1.14}
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="cpbtn" id="aiRetryBtn" style="display:none">🔄 ถามใหม่</button>
           <a class="cpbtn" href="yam://aisettings" style="text-decoration:none">⚙️ ตั้งค่า AI</a>
-          <button type="button" class="cpbtn" id="aiSaveJBtn">📓 บันทึก</button>
           <button type="button" class="cpbtn" id="aiCopyBtn">📋 คัดลอก</button>
         </div>
       </div>
     </div>
-  </div>
-  <div class="zcard" id="uJournalCard">
-    <div class="zh"><span>📓 สมุดบันทึกผลจับยาม</span><small>เก็บไว้ติ๊กเฉลยผลจริง</small></div>
-    <div class="unote" style="margin-bottom:9px">${esc(jStatLine)}</div>
-    ${userJournalHTML}
   </div>
 </section>
 
@@ -5250,20 +5167,6 @@ body.fs1{--k:1.06}body.fs2{--k:1.14}
   wireCopy(document.getElementById("aiCopyBtn"),function(){return uAiRaw||(aiAns?aiAns.textContent:"");});
   var bwBtn=document.getElementById("bwCopyBtn");
   wireCopy(bwBtn,function(){return bwBtn?bwBtn.getAttribute("data-copy")||"":"";});
-  var uSaveJ=document.getElementById("uSaveJBtn");
-  if(uSaveJ)uSaveJ.addEventListener("click",function(){
-    var d=curHero||DATA.def;
-    var tp=d.topicName||"ทั่วไป";
-    var q=tp!=="ทั่วไป"?("เช็กจังหวะเรื่อง"+tp):"เช็กจังหวะเวลาตอนนี้";
-    location.href="yam://jadd?q="+encodeURIComponent(q)+"&topic="+encodeURIComponent(tp);
-  });
-  var aiSaveJ=document.getElementById("aiSaveJBtn");
-  if(aiSaveJ)aiSaveJ.addEventListener("click",function(){
-    var q=(qTabIn&&qTabIn.value.trim())||lastQ||"ถามคำแนะนำเฉพาะหน้า";
-    var ans=(aiAns&&aiAns.textContent||"").slice(0,300);
-    location.href="yam://jadd?q="+encodeURIComponent(q)+"&ans="+encodeURIComponent(ans);
-  });
-
   var V=${valid.getTime()},TD="๐๑๒๓๔๕๖๗๘๙";
   function T(x){return String(x).replace(/\\d/g,function(d){return TD.charAt(d);});}
   function tick(){
@@ -5314,10 +5217,8 @@ async function openMenu(state) {
   const a = new Alert();
   a.title = `⏱️ ${APP} v${VERSION}-${RUN_ID}`;
   a.message = `โหมดปัจจุบัน: ${curMode === "user" ? "ผู้ใช้ทั่วไป (ภาษาคนล้วน)" : "นักพยากรณ์ (ผัง 3 ศาสตร์ครบ)"}\nวันเกิดเจ้าชะตา: ${bLab}\n\n✦ สร้างและพัฒนาโดย ✦\n${CREDIT.by}`;
-  const jCnt = readJournal().length;
   const actions = [];
   actions.push({ k: "mode", label: curMode === "user" ? (proUnlockedSet() ? "🔮 สลับเป็นโหมดนักทำนาย (Pro)" : "🔒 ปลดล็อกโหมดนักทำนาย") : "🌿 สลับเป็นโหมดผู้ใช้ทั่วไป (User)" });
-  actions.push({ k: "journal", label: `📓 สมุดบันทึกผลจับยาม (${TH(jCnt)} เรื่อง)` });
   if (curMode === "pro") actions.push({ k: "reflib", label: "📚 คลังตำรา & หลักการอ่าน (ศึกษาเพิ่มเติม)" });
   actions.push({ k: "birthday", label: `👤 ผูกวันเกิดเจ้าชะตา (${bLab})` });
   actions.push({ k: "refresh", label: "↻ จับยามใหม่ตอนนี้" });
@@ -5334,8 +5235,6 @@ async function openMenu(state) {
   if (picked.k === "mode") {
     if (curMode === "user") await requestProMode(state);
     else { saveSettingsPatch({ appMode: "user" }); await state.render(); }
-  } else if (picked.k === "journal") {
-    if (host && typeof host.openJournal === "function") await host.openJournal();
   } else if (picked.k === "reflib") {
     if (host && typeof host.openRefLibrary === "function") await host.openRefLibrary();
   } else if (picked.k === "birthday") {
@@ -5357,7 +5256,7 @@ async function openMenu(state) {
   } else if (picked.k === "about") {
     const ab = new Alert();
     ab.title = `${APP} (${verLine()})`;
-    ab.message = `${CREDIT.line}\n\n• แกนตัดสิน 3 ศาสตร์ตามตาราง 4 กรณี (🟢/🟡/🟠/🔴)\n• หน้าแรก 3 โซน · แยก User Mode (ภาษาคนล้วน 100%) / Pro Mode (ผัง 3 ศาสตร์ครบ)\n• Horary AI Hub 5 ค่าย Auto-Fallback + Best Window Finder Top 3 + Horary Journal + คลังตำรา & หลักการอ่าน\n• แอป PWA ล้วน ทำงานออฟไลน์ 100% · แยกคลังข้อมูล yam7_vault_v1`;
+    ab.message = `${CREDIT.line}\n\n• แกนตัดสิน 3 ศาสตร์ตามตาราง 4 กรณี (🟢/🟡/🟠/🔴)\n• หน้าแรก 3 โซน · แยก User Mode (ภาษาคนล้วน 100%) / Pro Mode (ผัง 3 ศาสตร์ครบ)\n• Horary AI Hub 5 ค่าย Auto-Fallback + Best Window Finder Top 3 + คลังตำรา & หลักการอ่าน\n• แอป PWA ล้วน ทำงานออฟไลน์ 100% · แยกคลังข้อมูล yam7_vault_v1`;
     ab.addCancelAction("ปิด");
     await ab.presentAlert();
   }
@@ -5420,15 +5319,6 @@ async function handleYamAction(urlStr, state) {
     await state.render();
   } else if (act === "fsz") {
     saveSettingsPatch({ fontLevel: (fsSet() + 1) % 3 });
-    await state.render();
-  } else if (act === "jadd") {
-    saveJournalEntry(state.snap, { question: params.q || "", topic: params.topic || "ทั่วไป", aiReply: params.ans || "" });
-    await state.render();
-  } else if (act === "jtick") {
-    if (params.id && params.out) resolveJournalEntry(params.id, params.out, params.note);
-    await state.render();
-  } else if (act === "jdel") {
-    if (params.id) deleteJournalEntry(params.id);
     await state.render();
   } else if (act === "birthday") {
     if (params.day !== undefined) {
@@ -5502,7 +5392,7 @@ function getRefLibraryData() {
     VERSION, RUN_ID, BUILD_AT, APP, CREDIT, DECISION_4, USER_TOPIC_CATS, USER_QUICK_AI,
     computeAll, scoreAll, agreeOf, decide3Disciplines, decideTopic4, s6ModifierNote, nextGoldenWindow,
     yamAiContext, buildYamAiPrompts, sanitizeYamAiReply, zeroAiHoraryReply, matchTopicsForQuestion,
-    bestWindowsToday, readJournal, saveJournalEntry, resolveJournalEntry, deleteJournalEntry, journalStats, OUTCOME_META, getRefLibraryData,
+    bestWindowsToday, getRefLibraryData,
     BIRTH_DAY_OPTS, normBirthDay, birthDaySet, personalTaksaCompare, openBirthDayPicker,
     verifyProPin, proUnlockedSet, requestProMode,
     dashboardHTML, userDashboardHTML, widgetModel, baseWidgetScore, YAM_HORARY_KB, horaryKbLookup,
