@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r19";
+const RUN_ID = "r20";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T13:10:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T13:30:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3368,7 +3368,7 @@ h1,.yl{font-size:var(--fs1);font-weight:800;line-height:1.28;letter-spacing:.01e
 .v6-lead{font-size:var(--fs4);line-height:1.62;margin-bottom:10px}
 .v6-pt,.v6-rule{padding:11px 13px;border-radius:13px;margin-bottom:8px;font-size:var(--fs5);line-height:1.58}
 .ytabs{margin:0 -14px 10px;padding:7px 14px 9px;gap:5px}
-.ytabs a{font-size:var(--fs6);padding:8px 4px;border-radius:11px}
+.ytabs a{font-size:calc(var(--k)*11.5px);padding:8px 2px;border-radius:11px}
 
 /* ===== Satta7 9-Base Table (100% Exact port from satta7_1.js chartTable) ===== */
 .t2w{display:flex;gap:2px;margin:8px -4px 4px;padding:0;background:transparent;border:0;border-radius:0}
@@ -3650,7 +3650,7 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
   ${warn}
 </div>
 
-<nav class="ytabs" role="tablist"><a href="#" data-tab="0" class="on" role="tab">ภาพรวม</a><a href="#" data-tab="1" role="tab">สัตตเลข</a><a href="#" data-tab="2" role="tab">ยามอัฐกาล</a><a href="#" data-tab="3" role="tab">สัตตาภิธรรม</a></nav>
+<nav class="ytabs" role="tablist"><a href="#" data-tab="0" class="on" role="tab">ภาพรวม</a><a href="#" data-tab="1" role="tab">สัตตเลข</a><a href="#" data-tab="2" role="tab">ยามอัฐกาล</a><a href="#" data-tab="3" role="tab">สัตตาภิธรรม</a><a href="#" data-tab="4" role="tab">อินทภาสฯ</a></nav>
 <section class="ypane on" data-pane="0">
 <div class="card hero d4-${S.decision.caseKey}" id="sumc"><div class="h">ภาพรวม</div>
   <p class="t">${esc(M.title)}</p>
@@ -3715,20 +3715,6 @@ body.fs2{--fs:1.2;--num:25px;--circ:34px;--nm:10.5px}
     </div>`;
   })()}
 </div>
-<div class="card mn" id="proInthaCard">
-  ${(() => {
-    const ib = horaryInthaBatjan(when, S.decision);
-    return `<div class="kb-hd"><div class="h" style="margin:0">🌙 สอบยันอินทภาส–บาทจันทร์</div><span class="pill ${ib.convergence.cls}">${esc(ib.convergence.badge)}</span></div>
-    <p class="sub" style="margin:0 0 10px">${esc(ib.convergence.note)}${ib.lakna.onKhat ? ` <b class="badt">⚠️ ลัคนาเวลาทับฤกษ์ฆาต (${TH(ib.lakna.roek)}) เพิ่มความรอบคอบ</b>` : ""}</p>
-    <div class="kb-grid">
-      <div class="kb-tile"><small>⏱️ ลัคนาเวลาจับยาม</small><div>ราศี${esc(ib.lakna.rasiName)} ${TH(ib.lakna.d)}°${TH(ib.lakna.m)}' · นว.${TH(ib.lakna.nawang)} · ฤกษ์ ${TH(ib.lakna.roek)}</div></div>
-      <div class="kb-tile"><small>☀️ หลักอินทภาส (เบื้องหลัง/หลักใหญ่)</small><div>ราศี${esc(ib.intha.footName)} · ภพ${esc(ib.intha.bhavaName)} (<b class="${ib.intha.isWathana ? "good" : "bad"}t">${ib.intha.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
-      <div class="kb-tile"><small>🌙 หลักบาทจันทร์ (ใจคน/ฐานรับผล)</small><div>ราศี${esc(ib.batjan.footName)} · ภพ${esc(ib.batjan.bhavaName)} (<b class="${ib.batjan.isWathana ? "good" : "bad"}t">${ib.batjan.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
-      <div class="kb-tile"><small>⚖️ เกณฑ์อุจวิเศษ (${esc(ib.uchavises.sign)})</small><div>ราศี${esc(ib.uchavises.rasiName)} · ${esc(ib.comboLabel)}</div></div>
-    </div>
-    <div class="ft-m" style="margin-top:8px">ชั้นสอบยันเฉพาะนักพยากรณ์ (สุริยยาตร์ออฟไลน์) · ไม่พลิกคำตัดสินหลัก 🟢/🟡/🟠/🔴 · ฆาตมฤตยู ๖ ฤกษ์: ${ib.khatIntha.map(TH).join(" · ")}</div>`;
-  })()}
-</div>
 <div class="card mn" id="proBestWinCard">
   ${(() => {
     const BW = bestWindowsToday(snap, 3);
@@ -3767,6 +3753,27 @@ ${S6O.day}
 ${S6O.yam}
 ${S6O.yu || ""}
 
+</section>
+
+<section class="ypane" data-pane="4">
+${(() => {
+  const ib = horaryInthaBatjan(when, S.decision);
+  return `<div class="card mn" id="proInthaCard">
+    <div class="kb-hd"><div class="h" style="margin:0">🌙 อินทภาสฯ</div><span class="pill ${ib.convergence.cls}">${esc(ib.convergence.badge)}</span></div>
+    <p class="sub" style="margin:0 0 10px">${esc(ib.convergence.note)}${ib.lakna.onKhat ? ` <b class="badt">⚠️ ลัคนาเวลาทับฤกษ์ฆาต (${TH(ib.lakna.roek)}) เพิ่มความรอบคอบ</b>` : ""}</p>
+    <div class="kb-grid">
+      <div class="kb-tile"><small>⏱️ ลัคนาเวลาจับยาม</small><div>ราศี${esc(ib.lakna.rasiName)} ${TH(ib.lakna.d)}°${TH(ib.lakna.m)}' · นว.${TH(ib.lakna.nawang)} · ฤกษ์ ${TH(ib.lakna.roek)}</div></div>
+      <div class="kb-tile"><small>☀️ หลักอินทภาส (เบื้องหลัง/หลักใหญ่)</small><div>ราศี${esc(ib.intha.footName)} · ภพ${esc(ib.intha.bhavaName)} (<b class="${ib.intha.isWathana ? "good" : "bad"}t">${ib.intha.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
+      <div class="kb-tile"><small>🌙 หลักบาทจันทร์ (ใจคน/ฐานรับผล)</small><div>ราศี${esc(ib.batjan.footName)} · ภพ${esc(ib.batjan.bhavaName)} (<b class="${ib.batjan.isWathana ? "good" : "bad"}t">${ib.batjan.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
+      <div class="kb-tile"><small>⚖️ เกณฑ์อุจวิเศษ (${esc(ib.uchavises.sign)})</small><div>ราศี${esc(ib.uchavises.rasiName)} · ${esc(ib.comboLabel)}</div></div>
+    </div>
+  </div>
+  <div class="card mn">
+    <div class="h">⚖️ เกณฑ์ฤกษ์ฆาต &amp; การสอบยัน ๔ ศาสตร์</div>
+    <div class="kv"><span>ฆาตมฤตยู ๖ ฤกษ์</span><p>ฤกษ์ที่ <b>${ib.khatIntha.map(TH).join(" · ")}</b> · ลัคนาเวลาจับยามอยู่ฤกษ์ที่ ${TH(ib.lakna.roek)} (${ib.lakna.onKhat ? `<b class="badt">ทับฤกษ์ฆาต — เพิ่มความรอบคอบ</b>` : `<b class="goodt">ปลอดฤกษ์ฆาต</b>`})</p></div>
+    <div class="kv"><span>ลำดับการตัดสิน</span><p><b>ชั้น ๑ แกนหลัก:</b> ยามอัฐกาล × สัตตเลขปริเฉท (🟢/🟡/🟠/🔴)<br><b>ชั้น ๒ ตัวแทรก:</b> สัตตาภิธรรม (เตือนจุดสะดุดเฉพาะหน้า)<br><b>ชั้น ๓ สอบยัน:</b> อินทภาสฯ ใช้ขยายความเบื้องหลังและจุดบอด โดยไม่พลิกคำตัดสินหลัก</p></div>
+  </div>`;
+})()}
 </section>
 
 <a class="btn" href="yam://refresh">↻ จับยามใหม่ตอนนี้</a>
