@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r21";
+const RUN_ID = "r22";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-24T13:45:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-24T14:15:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3758,20 +3758,31 @@ ${S6O.yu || ""}
 <section class="ypane" data-pane="4">
 ${(() => {
   const ib = horaryInthaBatjan(when, S.decision);
+  const b42 = ib.lakna.bad42;
+  const rk = ib.lakna.roekInfo;
   return `<div class="card mn" id="proInthaCard">
     <div class="kb-hd"><div class="h" style="margin:0">🌙 อินทภาสฯ</div><span class="pill ${ib.convergence.cls}">${esc(ib.convergence.badge)}</span></div>
     <p class="sub" style="margin:0 0 10px">${esc(ib.convergence.note)}${ib.lakna.onKhat ? ` <b class="badt">⚠️ ลัคนาเวลาทับฤกษ์ฆาต (${TH(ib.lakna.roek)}) เพิ่มความรอบคอบ</b>` : ""}</p>
     <div class="kb-grid">
       <div class="kb-tile"><small>⏱️ ลัคนาเวลาจับยาม</small><div>ราศี${esc(ib.lakna.rasiName)} ${TH(ib.lakna.d)}°${TH(ib.lakna.m)}' · นว.${TH(ib.lakna.nawang)} · ฤกษ์ ${TH(ib.lakna.roek)}</div></div>
+      <div class="kb-tile"><small>⚖️ เกณฑ์อุจวิเศษ (${esc(ib.uchavises.sign)})</small><div>ราศี${esc(ib.uchavises.rasiName)} · ${esc(ib.comboLabel)}</div></div>
       <div class="kb-tile"><small>☀️ หลักอินทภาส (เบื้องหลัง/หลักใหญ่)</small><div>ราศี${esc(ib.intha.footName)} · ภพ${esc(ib.intha.bhavaName)} (<b class="${ib.intha.isWathana ? "good" : "bad"}t">${ib.intha.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
       <div class="kb-tile"><small>🌙 หลักบาทจันทร์ (ใจคน/ฐานรับผล)</small><div>ราศี${esc(ib.batjan.footName)} · ภพ${esc(ib.batjan.bhavaName)} (<b class="${ib.batjan.isWathana ? "good" : "bad"}t">${ib.batjan.isWathana ? "วัฒนะ" : "หายนะ"}</b>)</div></div>
-      <div class="kb-tile"><small>⚖️ เกณฑ์อุจวิเศษ (${esc(ib.uchavises.sign)})</small><div>ราศี${esc(ib.uchavises.rasiName)} · ${esc(ib.comboLabel)}</div></div>
     </div>
+    ${ib.specials.length ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${ib.specials.map(sp => `<span class="pill ${sp.cls}">${esc(sp.tag)}</span>`).join("")}</div>` : ""}
   </div>
   <div class="card mn">
-    <div class="h">⚖️ เกณฑ์ฤกษ์ฆาต &amp; การสอบยัน ๔ ศาสตร์</div>
-    <div class="kv"><span>ฆาตมฤตยู ๖ ฤกษ์</span><p>ฤกษ์ที่ <b>${ib.khatIntha.map(TH).join(" · ")}</b> · ลัคนาเวลาจับยามอยู่ฤกษ์ที่ ${TH(ib.lakna.roek)} (${ib.lakna.onKhat ? `<b class="badt">ทับฤกษ์ฆาต — เพิ่มความรอบคอบ</b>` : `<b class="goodt">ปลอดฤกษ์ฆาต</b>`})</p></div>
-    <div class="kv"><span>ลำดับการตัดสิน</span><p><b>ชั้น ๑ แกนหลัก:</b> ยามอัฐกาล × สัตตเลขปริเฉท (🟢/🟡/🟠/🔴)<br><b>ชั้น ๒ ตัวแทรก:</b> สัตตาภิธรรม (เตือนจุดสะดุดเฉพาะหน้า)<br><b>ชั้น ๓ สอบยัน:</b> อินทภาสฯ ใช้ขยายความเบื้องหลังและจุดบอด โดยไม่พลิกคำตัดสินหลัก</p></div>
+    <div class="kb-hd"><div class="h" style="margin:0">🎯 บาทฤกษ์ ๑๐๘ &amp; ฤกษ์เวลาจับยาม</div><span class="pill ${b42.bad ? "bad" : "good"}">${b42.bad ? "⚠️ บาทฤกษ์ร้าย (๔๒/๑๐๘)" : "✅ ปุณฤกษ์ (๖๖/๑๐๘)"}</span></div>
+    <div class="kv"><span>สถานะบาทฤกษ์</span><p><b class="${b42.bad ? "bad" : "good"}t">${esc(b42.name)}</b> (${esc(b42.grp)}) — ${esc(b42.note)}</p></div>
+    <div class="kv"><span>หมวดฤกษ์เวลา</span><p><b class="${rk.cls}t">${esc(rk.n)}</b> (ฤกษ์ที่ ${TH(ib.lakna.roek)}) — ${esc(rk.d)}</p></div>
+    <div class="kv"><span>ฆาตมฤตยู ๖ ฤกษ์</span><p>ฤกษ์ที่ <b>${ib.khatIntha.map(TH).join(" · ")}</b> · ลัคนาเวลา (${ib.lakna.onKhat ? `<b class="badt">ทับฤกษ์ฆาต — เพิ่มความรอบคอบ</b>` : `<b class="goodt">ปลอดฤกษ์ฆาต</b>`})</p></div>
+  </div>
+  <div class="card mn">
+    <div class="h">📖 คำอ่านภพ &amp; เกณฑ์สอบยัน ๔ ศาสตร์</div>
+    <div class="kv"><span>อินทภาส · ภพ${esc(ib.intha.bhavaName)}</span><p>${esc(ib.intha.bhavaDesc)}</p></div>
+    <div class="kv"><span>บาทจันทร์ · ภพ${esc(ib.batjan.bhavaName)}</span><p>${esc(ib.batjan.bhavaDesc)}</p></div>
+    ${ib.specials.map(sp => `<div class="kv"><span>${esc(sp.tag)}</span><p>${esc(sp.desc)}</p></div>`).join("")}
+    <div class="kv"><span>ลำดับการตัดสิน</span><p><b>ชั้น ๑ แกนหลัก:</b> ยามอัฐกาล × สัตตเลขปริเฉท (🟢/🟡/🟠/🔴)<br><b>ชั้น ๒ ตัวแทรก:</b> สัตตาภิธรรม (เตือนจุดสะดุดเฉพาะหน้า)<br><b>ชั้น ๓ สอบยัน:</b> อินทภาสฯ ขยายเบื้องหลังและจุดบอด โดยไม่พลิกคำตัดสินหลัก</p></div>
   </div>`;
 })()}
 </section>
@@ -4196,6 +4207,48 @@ const YAM_HORARY_KB = {
 const Y7_SY_ANTO = [120, 96, 72, 120, 144, 168, 168, 144, 120, 72, 96, 120];
 const Y7_SY_RASI = ["เมษ", "พฤษภ", "เมถุน", "กรกฎ", "สิงห์", "กันย์", "ตุลย์", "พิจิก", "ธนู", "มังกร", "กุมภ์", "มีน"];
 const Y7_SY_BHAVA = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ", "มรณะ", "สุภะ", "กัมมะ", "ลาภะ", "วินาศ"];
+const Y7_ROEK9 = [
+  { n: "ทลิทโทฤกษ์", cls: "mid", d: "ขอความช่วยเหลือ/ง้อ/เจรจาอ่อนน้อม (บาทต้นเป็นพยะกะริขัง)" },
+  { n: "มหัทธโนฤกษ์", cls: "good", d: "ฤกษ์เศรษฐี — เด่นการเงิน ค้าขาย เปิดงาน ปิดดีล" },
+  { n: "โจโรฤกษ์", cls: "bad", d: "ฤกษ์ชิงไหวชิงพริบ/เร่งด่วน — ระวังการแย่งชิงและจุดพลิกผัน" },
+  { n: "ภูมิปาโลฤกษ์", cls: "good", d: "ฤกษ์มั่นคง — เด่นอสังหาฯ สัญญาระยะยาว งานหลักฐาน" },
+  { n: "เทศาตรีฤกษ์", cls: "mid", d: "ฤกษ์สัญจร/การค้าหมุนเวียน — ระวังจุดผันผวน (ภินทุบาทว์)" },
+  { n: "เทวีฤกษ์", cls: "good", d: "ฤกษ์เมตตามหานิยม — เด่นเจรจา เข้าหาผู้ใหญ่ ความรัก" },
+  { n: "เพ็ชฌฆาตฤกษ์", cls: "bad", d: "ฤกษ์เด็ดขาด/ปราบปราม — ไม่เหมาะงานนุ่มนวล ระวังปะทะ" },
+  { n: "ราชาฤกษ์", cls: "good", d: "ฤกษ์ผู้ใหญ่/เกียรติยศ — เด่นขออนุมัติ เลื่อนขั้น งานสำคัญ" },
+  { n: "สมโณฤกษ์", cls: "good", d: "ฤกษ์สงบ/วิชาการ/ทำบุญ — เด่นงานวางแผนและเจรจาสันติ (บาทท้ายเป็นจัตุรฤกษ์)" }
+];
+const Y7_INTHA_BHAVA_DESC = [
+  "ตั้งหลักมั่นคง เกียรติและทรัพยากรพร้อม หนุนตัวผู้ถามโดยตรง",
+  "เด่นเรื่องเงิน ทรัพย์ และบริวารสนับสนุน ผลตอบแทนจับต้องได้",
+  "เด่นเรื่องการสื่อสาร เพื่อนฝูง คอนเนกชัน และการประสานงาน",
+  "ฐานรากมั่นคง ญาติมิตร/องค์กรและบ้านช่องเกื้อหนุน",
+  "เด่นเรื่องโปรเจกต์ใหม่ บริวาร ไอเดีย และแรงหนุนรุ่นใหม่",
+  "มีอุปสรรค คู่แข่ง หรือแรงต้านแฝง — ต้องเตรียมแผนแก้เกม",
+  "เด่นเรื่องคู่สัญญา หุ้นส่วน คู่ครอง และการตกลงสองฝ่าย",
+  "มีจุดเปราะ ระวังเหตุสะดุด สุขภาพ หรือเรื่องพลิกผันกะทันหัน",
+  "ผู้ใหญ่นิยมชมชอบ เดินทางหรือติดต่อต่างถิ่นราบรื่น มีคนหนุนหลัง",
+  "เด่นเรื่องงาน ฝีมือ ความรับผิดชอบ และการลงมือทำจริงจนเห็นผล",
+  "เปิดทางโชคลาภ ผลประโยชน์ และความสำเร็จที่งอกเงย",
+  "ฐานลับหลังไม่นิ่ง ระวังรายจ่ายรั่วไหล เงื่อนไขซ่อนเร้น หรือความไม่แน่นอน"
+];
+function y7InthaBad42(rasiIdx, nawang) {
+  const elem = rasiIdx % 4; // 0=ไฟ(0,4,8), 1=ดิน(1,5,9), 2=ลม(2,6,10), 3=น้ำ(3,7,11)
+  if (elem === 0) {
+    if (nawang === 1) return { bad: true, name: "พยะกะริขัง (ขันทริก)", grp: "ทลิทโท (บาทต้น)", note: "ระวังเสียเปรียบ ถูกชิงสิทธิ์ ข้อพิพาท หรือปัญหาจากบริวาร" };
+    if (nawang === 9) return { bad: true, name: "เอกตรินิ (ฉินทรึก)", grp: "นวางค์ขาด โจโร/เพ็ชฌฆาต", note: "ระวังเหตุฉับพลัน อุบัติเหตุ หรือความใจร้อนปั่นป่วน" };
+  } else if (elem === 1) {
+    if (nawang >= 1 && nawang <= 3) return { bad: true, name: "ตรินิเอก (ปาทริก)", grp: "นวางค์ขาด โจโร/เพ็ชฌฆาต", note: "ระวังมองพลาด เหตุแทรกซ้อน หรืออันตรายที่คาดไม่ถึง" };
+    if (nawang === 8 || nawang === 9) return { bad: true, name: "ตินฤกษ์ (ภินทุบาทว์)", grp: "เทศาตรี", note: "จุดแตกหัก/แรงกระแทกสูง — ควรตรวจความเสี่ยงให้รอบด้าน" };
+  } else if (elem === 2) {
+    if (nawang === 1 || nawang === 2) return { bad: true, name: "ตินฤกษ์ (ภินทุบาทว์)", grp: "เทศาตรี", note: "จุดแตกหัก/แรงกระแทกสูง — ควรตรวจความเสี่ยงให้รอบด้าน" };
+    if (nawang >= 7 && nawang <= 9) return { bad: true, name: "ตรินิเอก (ปาทริก)", grp: "นวางค์ขาด โจโร/เพ็ชฌฆาต", note: "ระวังมองพลาด เหตุแทรกซ้อน หรืออันตรายที่คาดไม่ถึง" };
+  } else {
+    if (nawang === 1) return { bad: true, name: "เอกตรินิ (ฉินทรึก)", grp: "นวางค์ขาด โจโร/เพ็ชฌฆาต", note: "ระวังเหตุฉับพลัน อุบัติเหตุ หรือความใจร้อนปั่นป่วน" };
+    if (nawang === 9) return { bad: true, name: "จัตุรฤกษ์", grp: "สมโณ (บาทท้าย)", note: "ระวังถูกแย่งสิทธิ์ ย้ายที่ หรือเสียตำแหน่ง/บริวาร" };
+  }
+  return { bad: false, name: "ปุณฤกษ์ (บาทฤกษ์ดี)", grp: "๖๖/๑๐๘ บาทฤกษ์ดี", note: "บาทฤกษ์เต็มสมบูรณ์ ปลอดนวางค์ขาด หนุนการลงมือและชื่อเสียง" };
+}
 const Y7_SY_JDN_EPOCH = 1954168;
 
 function y7SyJdn(y, m, d) {
@@ -4322,11 +4375,21 @@ function horaryInthaBatjan(whenDate, decision) {
       note: "ทั้งแกน ๓ ศาสตร์หลักและอินทภาส–บาทจันทร์ (หายนะคู่) ส่งสัญญาณเตือนตรงกัน ควรงดเรื่องสำคัญและขยับไปช่วงยามทองถัดไป"
     };
   }
+  const lakBad42 = y7InthaBad42(lr, lakNawang);
+  const lakRoekInfo = Y7_ROEK9[(lakRoek - 1) % 9];
+  intha.bhavaDesc = Y7_INTHA_BHAVA_DESC[intha.bhava - 1];
+  batjan.bhavaDesc = Y7_INTHA_BHAVA_DESC[batjan.bhava - 1];
+  const specials = [];
+  if (intha.footRasi === lr) specials.push({ cls: "good", tag: "🏆 หลักชัย", desc: "อินทภาสกุมลัคนาเวลาจับยาม — ดีให้คุณยิ่ง หลักใหญ่ตั้งมั่น" });
+  if (batjan.footRasi === lr) specials.push({ cls: "good", tag: "🌙 บาทจันทร์กุมลัคน์", desc: "ให้คุณระดับกลาง บรรยากาศและใจคนเปิดรับ" });
+  if (intha.footRasi === moonTrue.r) specials.push({ cls: "good", tag: "🌕 อินทภาสกุมจันทร์", desc: "เด่นด้านฝีมือ งานเฉพาะทาง และตำแหน่งหน้าที่" });
+  if (intha.footRasi === batjan.footRasi) specials.push({ cls: wCount === 2 ? "good" : "mid", tag: "✨ สองหลักร่วมราศี", desc: wCount === 2 ? "อินทภาสทับบาทจันทร์ในราศีวัฒนะ — หนุนกำลังสำเร็จสูง" : "อินทภาสทับบาทจันทร์ — หลักใหญ่และใจคนผูกกันแน่น ระวังจุดเปราะร่วม" });
+
   return {
-    lakna: { r: lr, rasiName: Y7_SY_RASI[lr], d: ld, m: lm, nawang: lakNawang, roek: lakRoek, onKhat: lakOnKhat },
+    lakna: { r: lr, rasiName: Y7_SY_RASI[lr], d: ld, m: lm, nawang: lakNawang, roek: lakRoek, roekInfo: lakRoekInfo, bad42: lakBad42, onKhat: lakOnKhat },
     uchavises: { r: uchavises.r, rasiName: Y7_SY_RASI[uchavises.r], sign: uchavises.r >= 6 ? "+" : "-" },
-    intha, batjan, khatIntha, wCount, comboLabel, convergence: conv,
-    proLine: `${conv.badge} · ลัคนาเวลาราศี${Y7_SY_RASI[lr]} (นว.${TH(lakNawang)}) · อินทภาสราศี${intha.footName} ภพ${intha.bhavaName} (${intha.isWathana ? "วัฒนะ" : "หายนะ"}) · บาทจันทร์ราศี${batjan.footName} ภพ${batjan.bhavaName} (${batjan.isWathana ? "วัฒนะ" : "หายนะ"})`
+    intha, batjan, khatIntha, wCount, comboLabel, specials, convergence: conv,
+    proLine: `${conv.badge} · ลัคนาเวลาราศี${Y7_SY_RASI[lr]} นว.${TH(lakNawang)} (${lakBad42.name} · ${lakRoekInfo.n}) · อินทภาสภพ${intha.bhavaName} (${intha.isWathana ? "วัฒนะ" : "หายนะ"}) · บาทจันทร์ภพ${batjan.bhavaName} (${batjan.isWathana ? "วัฒนะ" : "หายนะ"})${specials.length ? " · " + specials.map(s => s.tag).join(" ") : ""}`
   };
 }
 
