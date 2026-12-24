@@ -55,10 +55,10 @@
 // กฎให้คะแนนเป็นการออกแบบเพื่อสรุปผล (อิงหลักตำรา แต่ตัวเลขคะแนนกำหนดเอง) – ใช้เพื่อความบันเทิง
 
 const VERSION = "5.6.2";
-const RUN_ID = "r16";
+const RUN_ID = "r17";
 // เครดิตผู้พัฒนา (v3.9.0): แสดงในหน้า "เกี่ยวกับ" และเมนูแอป PWA · ฝัง meta/manifest + คีย์ credit ในผลที่บันทึก
 const CREDIT = { by: "ตุนท์ วิชธุว (เจ้าฟ้า)", line: "พัฒนาโดย ตุนท์ วิชธุว (เจ้าฟ้า)", year: "๒๕๖๙" };
-const BUILD_AT = "2026-12-22T16:50:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
+const BUILD_AT = "2026-12-22T22:55:00+07:00";   // วันที่และเวลาที่อัปเดตล่าสุดของรุ่นนี้ (แก้ทุกครั้งที่ออกรุ่นใหม่)
 const APP = "สัตตเลขลักษณากาล";
 
 // ================= ตั้งค่า =================
@@ -3860,7 +3860,7 @@ function showTab(n){n=+n||0;if(n<0||n>3)n=0;window.YTAB=n;
     var safe=escH(txt);
     var tone=kind==="warn"?"neg":kind==="rule"?"pos":"neu";
     return safe.replace(/\\(([^()]{3,360})\\)/g,function(m,inner){
-      if(!/(ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|คู่|อัฐกาล|ทิศยาม|เจ้าชะตา|กลุ่มยาม)/.test(inner))return m;
+      if(!/(ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|อุตสาหะ|อายุ|มูละ|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|คู่|อัฐกาล|ทิศยาม|ทิศหาลาภ|เกร็ด|ผลสรุป|เจ้าชะตา|กลุ่มยาม|ตัวแทรก|จุดระวัง)/.test(inner))return m;
       var ct=/(กาลี|กาลกิณี|เสีย|เป็นโทษ|คู่ศัตรู|พลัดพราก|ติดขัด|สะดุด|แรงต้าน|ระวัง)/.test(inner)?"neg":/(ศรี|เดช|มนตรี|คู่มิตร|คู่สมพล|ศุภเคราะห์|เป็นคุณ|หนุน|เปิด|ดี|ได้)/.test(inner)?"pos":tone;
       return '<span class="v6-ev '+ct+'" data-pro="1">('+inner+')</span>';
     });
@@ -4235,6 +4235,27 @@ const USER_ASTRO_SCRUB = [
   [/คะแนน/g, "จังหวะ"]
 ];
 
+const AI_JSON_KEY_TH = [
+  [/\bsattaAphitham\s*[:\-]?\s*caution\b/gi, "สัตตาภิธรรมเตือนระวัง"],
+  [/\bsattaAphitham\b/gi, "สัตตาภิธรรม"],
+  [/\bhoraryKb\s*[:\-]?\s*news\s*50\/50\b/gi, "เกร็ดข่าวในยาม · จริงเท็จกึ่งหนึ่ง"],
+  [/\bhoraryKb\s*[:\-]?\s*news\b/gi, "เกร็ดข่าวในยาม"],
+  [/\bhoraryKb\s*[:\-]?\s*luckyDir\b/gi, "ทิศหาลาภประจำยาม"],
+  [/\bhoraryKb\s*[:\-]?\s*lost\b/gi, "เกร็ดของหายในยาม"],
+  [/\bhoraryKb\s*[:\-]?\s*sick\b/gi, "เกร็ดสุขภาพในยาม"],
+  [/\bhoraryKb\b/gi, "เกร็ดจับยาม"],
+  [/\bpersonalTaksa\b/gi, "ทักษาส่วนตัว"],
+  [/\btwoWayTaksa\b/gi, "ทักษา ๒ ทาง"],
+  [/\btaksaDay\b/gi, "ทักษาวัน"],
+  [/\bdecision4\b/gi, "ผลสรุป ๓ ศาสตร์"],
+  [/\byamAthakal\b/gi, "ยามอัฐกาล"],
+  [/\bsattaPariched\b/gi, "สัตตเลขปริเฉท"],
+  [/\bbestWindows\b/gi, "ช่วงยามทอง"],
+  [/\bmatchedTopics\b/gi, "เรื่องที่ตรงคำถาม"],
+  [/\bluckyDir\b/gi, "ทิศหาลาภ"],
+  [/\bcaution\b/gi, "จุดระวัง"]
+];
+
 function sanitizeYamAiReply(text, mode) {
   let s = String(text || "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
@@ -4242,10 +4263,16 @@ function sanitizeYamAiReply(text, mode) {
     .replace(/^\s*[-*]\s+/gm, "• ")
     .replace(/\*/g, "")
     .trim();
+  for (const [re, rep] of AI_JSON_KEY_TH) s = s.replace(re, rep);
+  // Strip any stray camelCase JSON identifiers inside parentheses
+  s = s.replace(/\(([^()]{2,260})\)/g, (_, inner) => {
+    const cleaned = inner.replace(/\b[a-z]+[A-Z][a-zA-Z0-9_]*\b/g, "").replace(/\s{2,}/g, " ").trim();
+    return cleaned ? `(${cleaned})` : "";
+  });
   for (const [re, rep] of BIZ_JARGON_REPLACE) s = s.replace(re, rep);
   s = s.replace(/(?:โซน)?ไฟ(?:เขียว|เหลือง|แดง)/g, "จังหวะนี้").replace(/\(\s*\d+(?:\.\d+)?\s*\/\s*10\s*\)/g, "");
   if (normMode(mode) === "user") {
-    s = s.replace(/\([^)]*(?:ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|ศุภเคราะห์|บาปเคราะห์|เกตุ|ราหู)[^)]*\)/g, "");
+    s = s.replace(/\([^)]*(?:ยาม|ดาว|ฐาน|ภพ|เรือน|ทักษา|กาลี|กาลกิณี|ศรี|เดช|มนตรี|ปริเฉท|สัตตเลข|สัตตาภิธรรม|ลัคนา|ศุภเคราะห์|บาปเคราะห์|เกตุ|ราหู|เกร็ด|ทิศหาลาภ|ผลสรุป)[^)]*\)/g, "");
     for (const [re, rep] of USER_ASTRO_SCRUB) s = s.replace(re, rep);
   }
   return s.replace(/\n{3,}/g, "\n\n").trim();
