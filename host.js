@@ -11,7 +11,6 @@
   const VAULT_KEYS = [
     KEY + "/Documents/yam7/settings.json",
     KEY + "/Documents/yam7/snapshot.json",
-    KEY + "/Documents/yam7/journal.json",
     KEY + F_AI_CFG,
     AI_KEY
   ];
@@ -98,29 +97,33 @@
     let model = (cfg.model || "").trim() || spec.model;
     const cleanKey = String(cfg.apiKey || "").replace(/[\r\n\s]+/g, "");
     if (!cleanKey) throw new Error("ยังไม่ได้ใส่ API Key");
-    if (!/^https?:\/\//i.test(rawUrl)) throw new Error("URL ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)");
+    if (!/^https:\/\//i.test(rawUrl)) throw new Error("URL ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)");
     if (/[^\x21-\x7E]/.test(cleanKey)) throw new Error("API Key มีอักขระที่ไม่รองรับหรือช่องว่าง กรุณาวางคีย์ใหม่");
 
-    const maxTok = (opts && opts.maxTokens) || 1400;
+    // r28: รุ่นที่ "คิดก่อนตอบ" ใช้โควตานี้ร่วมกับคำตอบ จึงให้พื้นที่มากขึ้นและตั้งระดับคิดต่ำ (Groq ฟรีจำกัดรวมต่อนาที จึงไม่ตั้งสูงเกิน)
+    const maxTok = (opts && opts.maxTokens) || ({ groq: 2600, gemini: 4096, openai: 3000 })[cfg.provider] || 2400;
+    let cutOff = false;
     const isModelErr = (st, msg) => st === 404 || st === 403 || /does not exist|not have access|not found|decommissioned|deprecated|shut down|invalid.*model/i.test(String(msg || ""));
     let resp, text = "", usedModel = model;
 
     if (spec.style === "gemini") {
+      let useThink = true;
       const postGem = async (mName) => {
-        const url = rawUrl.replace("{model}", encodeURIComponent(mName)) + `?key=${encodeURIComponent(cleanKey)}`;
+        const url = rawUrl.replace("{model}", encodeURIComponent(mName));
         const r = await fetchFn(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": cleanKey },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysPrompt }] },
             contents: [{ role: "user", parts: [{ text: usrPrompt }] }],
-            generationConfig: { maxOutputTokens: maxTok, temperature: 0.45 }
+            generationConfig: { maxOutputTokens: maxTok, temperature: 0.45, ...(useThink && /^gemini-[3-9]/.test(mName) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) }
           })
         });
         const d = await r.json().catch(() => ({}));
         return { r, d };
       };
       let res = await postGem(usedModel);
+      if (res.r.status === 400 && /think/i.test((res.d.error && res.d.error.message) || "")) { useThink = false; res = await postGem(usedModel); }
       resp = res.r; let data = res.d;
       if (!resp.ok && isModelErr(resp.status, data && data.error && data.error.message)) {
         const fallbacks = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite"].filter(m => m !== usedModel);
@@ -132,7 +135,8 @@
       }
       if (resp.status === 429) return { ok: false, status: 429, error: "โควตา AI เต็มชั่วคราว (HTTP 429) กรุณารอสักครู่แล้วลองใหม่" };
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(data.error && data.error.message) || resp.statusText}`);
-      text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      text = (data.candidates?.[0]?.content?.parts || []).filter(p => p && !p.thought && p.text).map(p => p.text).join("");
+      cutOff = data.candidates?.[0]?.finishReason === "MAX_TOKENS";
     } else if (spec.style === "anthropic") {
       const postAnt = async (mName) => {
         const r = await fetchFn(rawUrl, {
@@ -161,13 +165,15 @@
       if (resp.status === 429) return { ok: false, status: 429, error: "โควตา AI เต็มชั่วคราว (HTTP 429) กรุณารอสักครู่แล้วลองใหม่" };
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(data.error && data.error.message) || resp.statusText}`);
       text = (data.content && data.content.find(c => c && c.type === "text")?.text) || data.content?.[0]?.text || "";
+      cutOff = data.stop_reason === "max_tokens";
     } else {
       const isGroq = (cfg.provider === "groq") || /api\.groq\.com/i.test(rawUrl);
       const isOpenAi = (cfg.provider === "openai") || /api\.openai\.com/i.test(rawUrl);
-      const postOai = async (mName, useMaxCompletion, omitTemp) => {
+      const postOai = async (mName, o) => {
         const payload = { model: mName, messages: [{ role: "system", content: sysPrompt }, { role: "user", content: usrPrompt }] };
-        if (!omitTemp) payload.temperature = 0.45;
-        if (useMaxCompletion) payload.max_completion_tokens = maxTok; else payload.max_tokens = maxTok;
+        if (o.temp) payload.temperature = 0.45;
+        if (o.effort) payload.reasoning_effort = "low";
+        payload[o.comp ? "max_completion_tokens" : "max_tokens"] = maxTok;
         const r = await fetchFn(rawUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
@@ -176,13 +182,18 @@
         const d = await r.json().catch(() => ({}));
         return { r, d };
       };
+      // ถ้าค่ายไม่รับพารามิเตอร์ใด ให้ถอดเฉพาะตัวนั้นแล้วลองใหม่
       const callWithCompat = async (mName) => {
-        const preferMaxComp = isOpenAi && /^gpt-5|^o[1-9]/i.test(mName);
-        let res = await postOai(mName, preferMaxComp, false);
-        const errMsg = (res.d && res.d.error && res.d.error.message) || "";
-        if (!res.r.ok && res.r.status === 400 && /max_tokens|max_completion_tokens|temperature/i.test(errMsg)) {
-          const needMaxComp = /max_completion_tokens/i.test(errMsg) ? true : (/max_tokens/i.test(errMsg) ? !preferMaxComp : preferMaxComp);
-          res = await postOai(mName, needMaxComp, /temperature/i.test(errMsg));
+        const gpt5 = isOpenAi && /^gpt-5|^o[1-9]/i.test(mName);
+        const o = { temp: true, effort: gpt5 || (isGroq && /gpt-oss/i.test(mName)), comp: gpt5 || isGroq };
+        let res = await postOai(mName, o);
+        for (let k = 0; k < 3 && res.r.status === 400; k++) {
+          const msg = String((res.d && res.d.error && res.d.error.message) || "");
+          if (o.effort && /reasoning/i.test(msg)) o.effort = false;
+          else if (o.temp && /temperature/i.test(msg)) o.temp = false;
+          else if (/max_tokens|max_completion_tokens/i.test(msg)) o.comp = !o.comp;
+          else break;
+          res = await postOai(mName, o);
         }
         return res;
       };
@@ -204,11 +215,36 @@
       if (resp.status === 429) return { ok: false, status: 429, error: "โควตา AI เต็มชั่วคราว (HTTP 429) กรุณารอสักครู่แล้วลองใหม่" };
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(data.error && data.error.message) || resp.statusText}`);
       text = data.choices?.[0]?.message?.content || "";
+      cutOff = data.choices?.[0]?.finish_reason === "length";
     }
 
-    if (opts && typeof opts.sanitize === "function") text = opts.sanitize(text);
-    return { ok: true, text, provider: cfg.provider, providerLabel: spec.label.split(" ")[0], model: usedModel };
+    if (!String(text).trim()) throw new Error(cutOff ? "EMPTY_LIMIT" : "EMPTY_REPLY");
+    if (opts && typeof opts.sanitize === "function") text = opts.sanitize(text, cutOff);
+    if (!String(text).trim()) throw new Error("EMPTY_REPLY");
+    return { ok: true, text, truncated: cutOff, provider: cfg.provider, providerLabel: spec.label.split(" ")[0], model: usedModel };
   }
+
+  // r28: บอกสาเหตุที่ AI ไม่ตอบเป็นภาษาไทย (ไม่แสดงข้อความดิบหรือคีย์)
+  function aiWhy(e, st) {
+    const s = String(e || ""), code = st || +(s.match(/HTTP (\d{3})/) || [])[1] || 0;
+    if (code === 429) return "โควตา AI เต็มชั่วคราว รอสักครู่แล้วถามใหม่";
+    if (code === 413) return "ข้อมูลเกินโควตาต่อนาทีของ AI";
+    if (code === 401 || /api key not valid|invalid.*api.?key|API Key มีอักขระ/i.test(s)) return "API Key ไม่ถูกต้อง ตรวจในตั้งค่า AI";
+    if (code === 402 || /insufficient|billing|credit/i.test(s)) return "เครดิตของบัญชี AI หมด";
+    if (code === 403) return "API Key นี้ไม่มีสิทธิ์ใช้รุ่น AI ที่เลือก";
+    if (code === 404) return "ไม่พบรุ่น AI ที่เลือก ลองเว้นช่อง Model ว่าง";
+    if (code >= 500) return "ระบบของค่าย AI ขัดข้อง ลองใหม่ภายหลัง";
+    if (/EMPTY_LIMIT/.test(s)) return "AI ใช้โควตาคิดหมดก่อนตอบ ลองถามใหม่";
+    if (/EMPTY_REPLY/.test(s)) return "AI ส่งคำตอบว่าง ลองถามใหม่";
+    if (/TIMEOUT|abort/i.test(s)) return "AI ตอบช้าเกิน 45 วินาที";
+    if (/URL ไม่ถูกต้อง/.test(s)) return "ที่อยู่ AI ต้องขึ้นต้นด้วย https://";
+    if (/fetch|network|load failed/i.test(s)) return "เชื่อมต่อค่าย AI ไม่ได้ ตรวจอินเทอร์เน็ต";
+    return code ? "AI แจ้งข้อผิดพลาด รหัส " + code : "เรียก AI ไม่สำเร็จ";
+  }
+  const timedFetch = f => (typeof f !== "function" ? f : (u, o) => {
+    let t; const c = typeof AbortController === "function" ? new AbortController() : null;
+    return Promise.race([f(u, c ? { ...o, signal: c.signal } : o), new Promise((_, no) => { t = setTimeout(() => { no(new Error("TIMEOUT")); if (c) c.abort(); }, 45000); })]).finally(() => clearTimeout(t));
+  });
 
   function createHost(A) {
     const st = A.store;
@@ -281,14 +317,14 @@
       }
       try {
         const res = await executeAiCall(cfg, req.systemPrompt, req.userPrompt, {
-          maxTokens: req.maxTokens || 1400,
+          maxTokens: req.maxTokens,
           sanitize: req.sanitize,
-          fetch: A.fetch || G.fetch
+          fetch: timedFetch(A.fetch || G.fetch)
         });
-        if (res.ok && res.text) __AI_CACHE[cacheKey] = res.text;
-        return res;
+        if (res.ok && res.text && !res.truncated) __AI_CACHE[cacheKey] = res.text;
+        return res.ok ? res : { ...res, why: aiWhy(res.error, res.status) };
       } catch (err) {
-        return { ok: false, reason: "error", error: String(err && err.message || err) };
+        return { ok: false, reason: "error", error: String(err && err.message || err), why: aiWhy(err && err.message || err) };
       }
     }
 
@@ -351,10 +387,6 @@
         A.refresh();
         return false;
       }
-      if (url === "yam://journal" && A.openJournal) {
-        A.openJournal();
-        return false;
-      }
       if (url === "yam://reflib" && A.openRefLibrary) {
         A.openRefLibrary();
         return false;
@@ -372,7 +404,6 @@
       openAiSettings: () => (A.openAiSettings ? A.openAiSettings() : Promise.resolve(false)),
       promptProPin: verifyFn => (A.promptProPin ? A.promptProPin(verifyFn) : Promise.resolve(false)),
       refreshApp: () => (A.refresh ? A.refresh() : Promise.resolve()),
-      openJournal: () => (A.openJournal ? A.openJournal() : Promise.resolve()),
       openRefLibrary: () => (A.openRefLibrary ? A.openRefLibrary() : Promise.resolve()),
       globals: { FileManager, WebView, Alert, Script, Timer, ShareSheet, Calendar, CalendarEvent, config, args, Pasteboard }
     };
@@ -570,82 +601,6 @@
     });
   }
 
-  function openJournalModal() {
-    return new Promise(res => {
-      const wrap = el("div", { className: "dlgw" });
-      const box = el("div", { className: "dlg" });
-      wrap.appendChild(box);
-      const done = () => { wrap.remove(); closeDlg = null; res(); };
-      const draw = () => {
-        box.innerHTML = "";
-        const y7 = G.YAM7 || {};
-        const list = y7.readJournal ? y7.readJournal() : [];
-        const st = y7.journalStats ? y7.journalStats(list) : { total: 0, resolved: 0, hit: 0, partial: 0, miss: 0, hitRatePct: 0 };
-        const omMap = y7.OUTCOME_META || { pending: { ic: "⏳", label: "รอเฉลย" }, hit: { ic: "✅", label: "ตรง" }, partial: { ic: "〰️", label: "ใกล้เคียง" }, miss: { ic: "❌", label: "ไม่ตรง" } };
-        box.appendChild(el("div", { className: "dt" }, ["📓 สมุดบันทึกผลจับยาม"]));
-        box.appendChild(el("div", { className: "dm" }, [
-          st.total
-            ? `ทั้งหมด ${st.total} เรื่อง · เฉลยแล้ว ${st.resolved} (ตรง ${st.hit} · ใกล้เคียง ${st.partial} · ไม่ตรง ${st.miss}${st.resolved ? ` · แม่นยำ ${st.hitRatePct}%` : ""})`
-            : "ยังไม่มีรายการบันทึก กดปุ่มด้านล่างเพื่อบันทึกผังจับยามตอนนี้ลง yam7_vault_v1"
-        ]));
-        const qIn = el("input", {
-          type: "text",
-          placeholder: "พิมพ์เรื่องที่ถาม (เว้นว่างได้)",
-          style: "width:100%;padding:10px 11px;border-radius:11px;border:1px solid rgba(165,190,235,.22);background:#0f172a;color:#edf1fa;font-size:14px;font-family:inherit;margin-bottom:8px;box-sizing:border-box;"
-        });
-        box.appendChild(qIn);
-        box.appendChild(el("button", {
-          className: "db",
-          style: "background:#ecdaae;color:#141a2b;text-align:center;margin-bottom:10px;",
-          onclick: async () => {
-            const qTxt = (qIn.value || "").trim() || "บันทึกผังจับยาม";
-            if (y7.computeAll && y7.saveJournalEntry) {
-              const snap = await y7.computeAll(new Date(), { source: "pwa" });
-              y7.saveJournalEntry(snap, qTxt);
-              await vaultBackup();
-              draw();
-            } else {
-              H.nav("yam://jadd?q=" + encodeURIComponent(qTxt));
-              setTimeout(draw, 250);
-            }
-          }
-        }, ["➕ บันทึกผังจับยามตอนนี้"]));
-
-        if (list.length) {
-          list.slice(0, 20).forEach(e => {
-            const om = omMap[e.outcome] || omMap.pending;
-            const cs = e.chartSnapshot || {};
-            const card = el("div", { style: "padding:10px 11px;border-radius:12px;background:#0f172a;border:1px solid rgba(165,190,235,.16);margin-bottom:8px;" });
-            card.appendChild(el("div", { style: "font-weight:700;font-size:13.5px;color:#edf1fa;margin-bottom:3px;" }, [`${e.question} (${e.dateThai} ${e.hm})`]));
-            card.appendChild(el("div", { style: "font-size:12px;color:#9eb0d0;margin-bottom:7px;line-height:1.45;" }, [
-              `${(e.decision && e.decision.badge) || ""} · ยาม ${cs.yamNo || "-"} ${cs.yamLord || ""} (${cs.subName || ""}) · ลัคนา${cs.lagnaHouse || ""} · ${om.ic} ${om.label}`
-            ]));
-            const row = el("div", { style: "display:flex;gap:5px;flex-wrap:wrap;" });
-            [["hit", "✅ ตรง"], ["partial", "〰️ ใกล้เคียง"], ["miss", "❌ ไม่ตรง"]].forEach(([code, lbl]) => {
-              const on = e.outcome === code;
-              row.appendChild(el("button", {
-                style: `border:0;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:${on ? "#ecdaae" : "#212e4d"};color:${on ? "#141a2b" : "#edf1fa"};`,
-                onclick: () => { if (y7.resolveJournalEntry) { y7.resolveJournalEntry(e.id, code); vaultBackup(); draw(); } }
-              }, [lbl]));
-            });
-            row.appendChild(el("button", {
-              style: "border:0;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:#2a1b24;color:#f87171;margin-left:auto;",
-              onclick: () => { if (y7.deleteJournalEntry) { y7.deleteJournalEntry(e.id); vaultBackup(); draw(); } }
-            }, ["🗑️ ลบ"]));
-            card.appendChild(row);
-            box.appendChild(card);
-          });
-        }
-        box.appendChild(el("button", { className: "db dc", onclick: done }, ["ปิด"]));
-      };
-      draw();
-      wrap.addEventListener("click", e => { if (e.target === wrap) done(); });
-      closeDlg = done;
-      D.body.appendChild(wrap);
-    });
-  }
-
-
   function openRefLibraryModal() {
     return new Promise(res => {
       const wrap = el("div", { className: "dlgw" });
@@ -779,7 +734,6 @@
     store, render, evalPage, dialog, share,
     openAiSettings,
     promptProPin: openProPinDialog,
-    openJournal: openJournalModal,
     openRefLibrary: openRefLibraryModal,
     refresh: refreshApp,
     onWrite: () => { vaultBackup(); }
